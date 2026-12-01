@@ -284,17 +284,19 @@ banco_ingredientes = [
     { nome:"Queijo branco", setor:4, kcal:85, grupos:["laticinio", "proteina"] }
 ];
 
+
 missoes = [
-    {nome:"Refeicao equilibrada", nivel:"facil", quantidade:2, livre:false, ingredientes:["Arroz", "Frango"], requisitos:[], kcal_min:0, kcal_max:0, bonus:150, dica:"Colete arroz e frango."},
+    {nome:"Refeicao equilibrada", nivel:"facil", quantidade:3, livre:false, ingredientes:["Arroz", "Frango", "Agua"], requisitos:[], kcal_min:0, kcal_max:0, bonus:150, dica:"Colete arroz, frango e agua."},
     {nome:"Cafe da manha nutritivo", nivel:"facil", quantidade:3, livre:false, ingredientes:["Banana", "Leite", "Aveia"], requisitos:[], kcal_min:0, kcal_max:0, bonus:200, dica:"Fruta, laticinio e cereal."},
     {nome:"Almoco saudavel", nivel:"facil", quantidade:3, livre:false, ingredientes:["Peixe", "Batata", "Cenoura"], requisitos:[], kcal_min:0, kcal_max:0, bonus:250, dica:"Proteina, carboidrato e vegetal."},
-    {nome:"Lanche energetico", nivel:"medio", quantidade:4, livre:false, ingredientes:["Morango", "Iogurte", "Aveia", "Banana"], requisitos:[], kcal_min:0, kcal_max:0, bonus:300, dica:"Quatro alimentos de diferentes grupos."},
+    {nome:"Lanche energetico", nivel:"medio", quantidade:5, livre:false, ingredientes:["Morango", "Iogurte", "Aveia", "Banana", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:300, dica:"Colete quatro alimentos e suco de laranja."},
     {nome:"Prato do Chef", nivel:"medio", quantidade:4, livre:false, ingredientes:["Frango", "Arroz", "Cenoura", "Feijao"], requisitos:[], kcal_min:0, kcal_max:0, bonus:400, dica:"Combine proteina, carboidrato e vegetal."},
-    {nome:"Cafe tropical", nivel:"medio", quantidade:5, livre:false, ingredientes:["Manga", "Iogurte", "Aveia", "Morango", "Leite"], requisitos:[], kcal_min:0, kcal_max:0, bonus:450, dica:"Combine cinco ingredientes."},
-    {nome:"Almoco colorido", nivel:"dificil", quantidade:5, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal"], kcal_min:320, kcal_max:550, bonus:500, dica:"Cinco ingredientes; proteina, carboidrato e vegetal."},
-    {nome:"Desafio das calorias", nivel:"dificil", quantidade:6, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal"], kcal_min:450, kcal_max:650, bonus:600, dica:"Seis ingredientes; respeite a faixa de energia."},
-    {nome:"O grande desafio do Chef", nivel:"final", quantidade:8, quantidade_min:7, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "fruta"], kcal_min:450, kcal_max:650, bonus:800, dica:""}
+    {nome:"Cafe tropical", nivel:"medio", quantidade:6, livre:false, ingredientes:["Manga", "Iogurte", "Aveia", "Morango", "Leite", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:450, dica:"Combine cinco alimentos e suco de laranja."},
+    {nome:"Almoco colorido", nivel:"dificil", quantidade:5, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:320, kcal_max:550, bonus:500, dica:"Cinco ingredientes; proteina, carboidrato, vegetal e bebida."},
+    {nome:"Desafio das calorias", nivel:"dificil", quantidade:6, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:450, kcal_max:650, bonus:600, dica:"Seis ingredientes com bebida; respeite a faixa de energia."},
+    {nome:"O grande desafio do Chef", nivel:"final", quantidade:8, quantidade_min:7, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "fruta", "bebida"], kcal_min:450, kcal_max:650, bonus:800, dica:"Inclua uma bebida e respeite a faixa de energia."}
 ];
+
 
 banco_perguntas = [
     {estacao:0, nivel:"facil", pergunta:"Qual fruta apresenta MENOS de 100 kcal em 100 g da parte comestivel?", opcoes:["Coco seco", "Uva-passa", "Maca fresca com casca", "Banana-passa"], correta:2},
