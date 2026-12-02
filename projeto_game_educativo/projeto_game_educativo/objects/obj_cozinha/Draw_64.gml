@@ -159,7 +159,7 @@ draw_set_color(cor_painel);
 draw_rectangle(0, 0, W, 157, false);
 
 draw_set_color(cor_ouro);
-draw_text_transformed(24, 15, "KITCHENRUSH", 1.65, 1.65, 0);
+draw_text_transformed(24, 15, "MESTRES DO SABOR", 1.65, 1.65, 0);
 draw_set_color(c_white);
 draw_text(26, 49, "Cargo: " + cargo + "   |   Jogador: " + nome_jogador);
 
