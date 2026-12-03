@@ -19,6 +19,67 @@ if (falha_missao_visivel > 0) falha_missao_visivel = max(0, falha_missao_visivel
 // Loja e avisos de progressao (L abre a loja entre missoes)
 economia_step();
 
+if (estacao_preparo != "") {
+    var dt_preparo = min(0.05, delta_time / 1000000);
+    if (keyboard_check_pressed(vk_escape)) {
+        estacao_preparo = "";
+        preparo_ativo = false;
+        mensagem = "Preparo interrompido. Pressione E na estação para recomeçar.";
+    } else if (estacao_preparo == "pia") {
+        var mover_x = (keyboard_check(ord("D")) || keyboard_check(vk_right))
+                    - (keyboard_check(ord("A")) || keyboard_check(vk_left));
+        var mover_y = (keyboard_check(ord("S")) || keyboard_check(vk_down))
+                    - (keyboard_check(ord("W")) || keyboard_check(vk_up));
+        pia_x = clamp(pia_x + mover_x * 270 * dt_preparo, 430, 765);
+        pia_y = clamp(pia_y + mover_y * 200 * dt_preparo, 405, 487);
+        if (keyboard_check_pressed(ord("E"))) pia_virada = !pia_virada;
+
+        var secoes_limpas = 0;
+        for (var i = 0; i < array_length(pia_limpeza); i++) {
+            var face_visivel = pia_virada == (i == 1);
+            var ponto_x = pia_x + (i - 1) * 55;
+            if (face_visivel && abs(ponto_x - 600) < 27 && pia_y < 450) {
+                pia_limpeza[i] = min(1, pia_limpeza[i] + dt_preparo * 1.65);
+            }
+            if (pia_limpeza[i] >= 1) secoes_limpas++;
+        }
+        if (secoes_limpas == array_length(pia_limpeza)) {
+            preparo_item++;
+            if (preparo_item == array_length(preparo_ingredientes)) finalizar_preparo_estacao();
+            else reiniciar_lavagem();
+        }
+    } else {
+        fogao_tempo += dt_preparo;
+        if (fogao_tempo > 2.0) {
+            fogao_tempo = 0;
+            mensagem_preparo = "Passou do ponto. Aguarde a próxima janela verde.";
+        }
+        var total_opcoes = array_length(fogao_opcoes);
+        if (total_opcoes > 0) {
+            var direcao = keyboard_check_pressed(vk_right) - keyboard_check_pressed(vk_left);
+            fogao_escolha = (fogao_escolha + direcao + total_opcoes) mod total_opcoes;
+        }
+        if (keyboard_check_pressed(ord("E"))) {
+            if (fogao_tempo < 0.8 || fogao_tempo > 1.65) {
+                mensagem_preparo = "Aperte E quando a barra estiver na faixa verde.";
+            } else if (total_opcoes == 0) {
+                finalizar_preparo_estacao();
+            } else if (fogao_opcoes[fogao_escolha] != preparo_ingredientes[preparo_item]) {
+                mensagem_preparo = "Confira o próximo ingrediente na ficha.";
+            } else {
+                array_delete(fogao_opcoes, fogao_escolha, 1);
+                fogao_escolha = 0;
+                preparo_item++;
+                fogao_tempo = 0;
+                mensagem_preparo = "";
+                tocar_som(snd_interagir, 0.55);
+            }
+        }
+    }
+    atualizar_sons_minigames();
+    exit;
+}
+
 // KITCHENRUSH - STEP | MINIGAMES POR ESTACAO
 // 1) Pergunta -> 2) minigame -> 3) ingrediente e XP -> 4) montagem
 
@@ -148,7 +209,8 @@ if (!pergunta_ativa && !preparo_ativo && !selecao_ativa && !loja_aberta) {
             else if (!missao_ativa) {
                 missao_ativa=true; missao_concluida=false;
                 sacola=[]; ingredientes_coletados=0;
-                frigorifico_verificado=false; fogao_verificado=false;
+                frigorifico_verificado=false;
+                pia_concluida=false; fogao_concluido=false;
                 for(var c=0;c<array_length(concluidos);c++) concluidos[c]=false;
                 tempo_total_missao=limites_tempo_missoes[indice_missao];
                 tempo_restante_missao=tempo_total_missao;
@@ -161,6 +223,9 @@ if (!pergunta_ativa && !preparo_ativo && !selecao_ativa && !loja_aberta) {
                 } else {
                     mensagem_missao="Colete: "+string_join_ext(", ",m.ingredientes);
                 }
+                if (m.preparo == "pia") mensagem_missao += " | Depois: pia.";
+                if (m.preparo == "fogao") mensagem_missao += " | Depois: fogão.";
+                if (m.preparo == "ambos") mensagem_missao += " | Depois: pia e fogão.";
             } else mensagem="Chef: "+mensagem_missao;
         } else if (player_x>=325 && player_x<=620 && player_y>=445 && player_y<=610) {
             if (!missao_ativa) mensagem="Bancada: Fale com o Chef primeiro!";
@@ -168,9 +233,9 @@ if (!pergunta_ativa && !preparo_ativo && !selecao_ativa && !loja_aberta) {
                 var avaliacao=avaliar_prato();
                 feedback_nutricional=avaliacao.texto;
                 if (avaliacao.aprovado) {
-                    // A geladeira e o fogao funcionam como pontos de consulta,
-                    // sem criar bloqueios artificiais na receita atual.
-                    iniciar_montagem();
+                    var proxima = proxima_etapa_preparo();
+                    if (proxima == "") iniciar_montagem();
+                    else mensagem = aviso_proximo_preparo(proxima);
                 } else mensagem="Bancada: "+avaliacao.texto;
             }
         } else if (point_distance(player_x,player_y,115,520)<105) {
@@ -179,10 +244,9 @@ if (!pergunta_ativa && !preparo_ativo && !selecao_ativa && !loja_aberta) {
                 mensagem="Geladeira: ingredientes disponiveis nas estacoes. Escolha com E.";
             } else mensagem="Geladeira: fale com o Chef para iniciar.";
         } else if (point_distance(player_x,player_y,835,520)<105) {
-            if(missao_ativa) {
-                fogao_verificado=true;
-                mensagem="Fogao: prepare proteinas e graos nos minigames das estacoes.";
-            } else mensagem="Fogao: fale com o Chef primeiro.";
+            abrir_preparo("fogao");
+        } else if (point_distance(player_x,player_y,690,550)<100) {
+            abrir_preparo("pia");
         } else {
             var perto=-1;
             var menor=99999;
@@ -199,6 +263,8 @@ if (!pergunta_ativa && !preparo_ativo && !selecao_ativa && !loja_aberta) {
     if (keyboard_check_pressed(ord("R")) && missao_ativa && missoes[indice_missao].livre && array_length(sacola)>0) {
         var ultimo=sacola[array_length(sacola)-1];
         array_pop(sacola);
+        pia_concluida = false;
+        fogao_concluido = false;
         ingredientes_coletados=array_length(sacola);
         mensagem=ultimo+" removido da sacola.";
     }
