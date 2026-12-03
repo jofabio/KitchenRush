@@ -255,7 +255,8 @@ pergunta_bloqueio = 0;
 mensagem_missao = "Fale com o Chef para iniciar a missao.";
 perguntas_usadas = [];
 frigorifico_verificado = false;
-fogao_verificado = false;
+pia_concluida = false;
+fogao_concluido = false;
 feedback_nutricional = "";
 
 banco_ingredientes = [
@@ -288,15 +289,15 @@ banco_ingredientes = [
 
 
 missoes = [
-    {nome:"Refeicao equilibrada", nivel:"facil", quantidade:3, livre:false, ingredientes:["Arroz", "Frango", "Agua"], requisitos:[], kcal_min:0, kcal_max:0, bonus:150, dica:"Colete arroz, frango e agua."},
-    {nome:"Cafe da manha nutritivo", nivel:"facil", quantidade:3, livre:false, ingredientes:["Banana", "Leite", "Aveia"], requisitos:[], kcal_min:0, kcal_max:0, bonus:200, dica:"Fruta, laticinio e cereal."},
-    {nome:"Almoco saudavel", nivel:"facil", quantidade:3, livre:false, ingredientes:["Peixe", "Batata", "Cenoura"], requisitos:[], kcal_min:0, kcal_max:0, bonus:250, dica:"Proteina, carboidrato e vegetal."},
-    {nome:"Lanche energetico", nivel:"medio", quantidade:5, livre:false, ingredientes:["Morango", "Iogurte", "Aveia", "Banana", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:300, dica:"Colete quatro alimentos e suco de laranja."},
-    {nome:"Prato do Chef", nivel:"medio", quantidade:4, livre:false, ingredientes:["Frango", "Arroz", "Cenoura", "Feijao"], requisitos:[], kcal_min:0, kcal_max:0, bonus:400, dica:"Combine proteina, carboidrato e vegetal."},
-    {nome:"Cafe tropical", nivel:"medio", quantidade:6, livre:false, ingredientes:["Manga", "Iogurte", "Aveia", "Morango", "Leite", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:450, dica:"Combine cinco alimentos e suco de laranja."},
-    {nome:"Almoco colorido", nivel:"dificil", quantidade:5, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:320, kcal_max:550, bonus:500, dica:"Cinco ingredientes; proteina, carboidrato, vegetal e bebida."},
-    {nome:"Desafio das calorias", nivel:"dificil", quantidade:6, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:450, kcal_max:650, bonus:600, dica:"Seis ingredientes com bebida; respeite a faixa de energia."},
-    {nome:"O grande desafio do Chef", nivel:"final", quantidade:8, quantidade_min:7, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "fruta", "bebida"], kcal_min:450, kcal_max:650, bonus:800, dica:"Inclua uma bebida e respeite a faixa de energia."}
+    {nome:"Refeicao equilibrada", nivel:"facil", preparo:"fogao", quantidade:3, livre:false, ingredientes:["Arroz", "Frango", "Agua"], requisitos:[], kcal_min:0, kcal_max:0, bonus:150, dica:"Colete arroz, frango e agua."},
+    {nome:"Cafe da manha nutritivo", nivel:"facil", preparo:"", quantidade:3, livre:false, ingredientes:["Banana", "Leite", "Aveia"], requisitos:[], kcal_min:0, kcal_max:0, bonus:200, dica:"Fruta, laticinio e cereal."},
+    {nome:"Almoco saudavel", nivel:"facil", preparo:"pia", quantidade:3, livre:false, ingredientes:["Peixe", "Batata", "Cenoura"], requisitos:[], kcal_min:0, kcal_max:0, bonus:250, dica:"Proteina, carboidrato e vegetal."},
+    {nome:"Lanche energetico", nivel:"medio", preparo:"", quantidade:5, livre:false, ingredientes:["Morango", "Iogurte", "Aveia", "Banana", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:300, dica:"Colete quatro alimentos e suco de laranja."},
+    {nome:"Prato do Chef", nivel:"medio", preparo:"", quantidade:4, livre:false, ingredientes:["Frango", "Arroz", "Cenoura", "Feijao"], requisitos:[], kcal_min:0, kcal_max:0, bonus:400, dica:"Combine proteina, carboidrato e vegetal."},
+    {nome:"Cafe tropical", nivel:"medio", preparo:"", quantidade:6, livre:false, ingredientes:["Manga", "Iogurte", "Aveia", "Morango", "Leite", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:450, dica:"Combine cinco alimentos e suco de laranja."},
+    {nome:"Almoco colorido", nivel:"dificil", preparo:"ambos", quantidade:5, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:320, kcal_max:550, bonus:500, dica:"Cinco ingredientes; proteina, carboidrato, vegetal e bebida."},
+    {nome:"Desafio das calorias", nivel:"dificil", preparo:"ambos", quantidade:6, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:450, kcal_max:650, bonus:600, dica:"Seis ingredientes com bebida; respeite a faixa de energia."},
+    {nome:"O grande desafio do Chef", nivel:"final", preparo:"ambos", quantidade:8, quantidade_min:7, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "fruta", "bebida"], kcal_min:450, kcal_max:650, bonus:800, dica:"Inclua uma bebida e respeite a faixa de energia."}
 ];
 
 
@@ -468,6 +469,8 @@ tem_ingrediente = function(_nome) {
 coletar_ingrediente = function(_nome) {
     if (tem_ingrediente(_nome)) return false;
     array_push(sacola, _nome);
+    pia_concluida = false;
+    fogao_concluido = false;
     ingredientes_coletados = array_length(sacola);
     return true;
 };
@@ -545,6 +548,89 @@ avaliar_prato = function() {
         if (!achou) return {aprovado:false,texto:"Falta grupo: " + m.requisitos[r] + " ("+string(soma)+" kcal)."};
     }
     return {aprovado:true,texto:"Prato aprovado! Energia: " + string(soma) + " kcal."};
+};
+
+// Os minigames de preparo usam os alimentos coletados na receita atual.
+estacao_preparo = "";
+
+ingredientes_do_preparo = function(_estacao) {
+    var tipo = missoes[indice_missao].preparo;
+    var lista = [];
+    if (tipo != _estacao && tipo != "ambos") return lista;
+
+    // A ordem do fogão é uma regra do minigame: grãos, proteínas e hortaliças.
+    var setores = _estacao == "pia" ? [1] : [2, 3, 1];
+    for (var i = 0; i < array_length(setores); i++) {
+        for (var j = 0; j < array_length(sacola); j++) {
+            var alimento = buscar_alimento(sacola[j]);
+            if (alimento.setor == setores[i] && (_estacao == "pia" || alimento.nome != "Pepino")) {
+                array_push(lista, alimento.nome);
+            }
+        }
+    }
+    return lista;
+};
+
+proxima_etapa_preparo = function() {
+    if (!pia_concluida && array_length(ingredientes_do_preparo("pia")) > 0) return "pia";
+    if (!fogao_concluido && array_length(ingredientes_do_preparo("fogao")) > 0) return "fogao";
+    return "";
+};
+
+aviso_proximo_preparo = function(_etapa) {
+    if (_etapa == "pia") return "Siga para a pia e lave os ingredientes.";
+    if (_etapa == "fogao") return "Siga para o fogao e prepare a receita.";
+    return "Preparo completo! Siga para a bancada.";
+};
+
+abrir_preparo = function(_estacao) {
+    var titulo = _estacao == "pia" ? "Pia: " : "Fogao: ";
+    if (!missao_ativa) {
+        mensagem = titulo + "Fale com o Chef primeiro.";
+        return;
+    }
+    var avaliacao = avaliar_prato();
+    if (!avaliacao.aprovado) {
+        mensagem = titulo + avaliacao.texto;
+        return;
+    }
+    var proxima = proxima_etapa_preparo();
+    if (proxima != _estacao) {
+        mensagem = titulo + aviso_proximo_preparo(proxima);
+        return;
+    }
+
+    estacao_preparo = _estacao;
+    preparo_ativo = true;
+    preparo_ingredientes = ingredientes_do_preparo(_estacao);
+    preparo_item = 0;
+    mensagem_preparo = "";
+    if (_estacao == "pia") {
+        reiniciar_lavagem();
+    } else {
+        fogao_opcoes = [];
+        for (var i = array_length(preparo_ingredientes) - 1; i >= 0; i--) {
+            array_push(fogao_opcoes, preparo_ingredientes[i]);
+        }
+        fogao_escolha = 0;
+        fogao_tempo = 0.8;
+    }
+};
+
+reiniciar_lavagem = function() {
+    pia_x = 500;
+    pia_y = 431;
+    pia_virada = false;
+    pia_limpeza = [0, 0, 0];
+};
+
+finalizar_preparo_estacao = function() {
+    if (estacao_preparo == "pia") pia_concluida = true;
+    else fogao_concluido = true;
+    estacao_preparo = "";
+    preparo_ativo = false;
+    tocar_som(snd_ding, 0.65);
+    mensagem = aviso_proximo_preparo(proxima_etapa_preparo());
 };
 
 // Seleciona ingrediente na estacao; a resposta pode ser obrigatoria ou nao.
@@ -836,6 +922,8 @@ finalizar_ingrediente = function() {
     // cargo atualizado dentro de ganhar_xp()
     if(ingredientes_coletados==m.quantidade || (indice_missao==8 && ingredientes_coletados>=m.quantidade_min)) {
         mensagem_missao=(indice_missao==8 && ingredientes_coletados<m.quantidade) ? "Ja pode finalizar com 7 ou coletar mais 1 ingrediente." : "Sacola completa! Confira o prato na bancada.";
+        var proxima = proxima_etapa_preparo();
+        if (proxima != "" && avaliar_prato().aprovado) mensagem_missao = aviso_proximo_preparo(proxima);
     }
 };
 
@@ -894,7 +982,9 @@ falhar_missao_tempo = function() {
     sacola = [];
     ingredientes_coletados = 0;
     frigorifico_verificado = false;
-    fogao_verificado = false;
+    pia_concluida = false;
+    fogao_concluido = false;
+    estacao_preparo = "";
     for (var f = 0; f < array_length(concluidos); f++) concluidos[f] = false;
     mensagem = "MISSAO FALHOU! TEMPO ESGOTADO! Fale com o Chef para tentar novamente.";
     mensagem_missao = "Tempo esgotado! Reinicie esta receita com o Chef.";

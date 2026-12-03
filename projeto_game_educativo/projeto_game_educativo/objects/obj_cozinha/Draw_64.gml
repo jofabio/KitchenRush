@@ -937,6 +937,112 @@ if (loja_aberta) {
     draw_text(215, 600, "A/D ou setas: categoria   W/S ou setas: item   ENTER: comprar / equipar / tirar   L ou ESC: fechar");
 }
 
+if (estacao_preparo != "") {
+    var usando_pia = estacao_preparo == "pia";
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_alpha(0.66);
+    draw_set_color(cor_escuro);
+    draw_rectangle(0, 157, W, 637, false);
+    draw_set_alpha(1);
+    draw_set_color(cor_madeira);
+    draw_roundrect(245, 183, 1035, 619, false);
+    draw_set_color(cor_claro);
+    draw_roundrect(251, 189, 1029, 613, false);
+    draw_set_color(cor_painel);
+    draw_roundrect(271, 207, 1009, 254, false);
+    draw_set_color(cor_ouro);
+    draw_text_transformed(292, 219, usando_pia ? "PIA" : "FOGAO", 1.4, 1.4, 0);
+
+    if (usando_pia) {
+        var limpas = 0;
+        for (var zona = 0; zona < array_length(pia_limpeza); zona++) {
+            if (pia_limpeza[zona] >= 1) limpas++;
+        }
+        draw_set_color(cor_escuro);
+        draw_text(292, 271, "Lavando: " + preparo_ingredientes[preparo_item]);
+        draw_text(682, 271, "Ingredientes: " + string(preparo_item + 1) + "/" + string(array_length(preparo_ingredientes)));
+        draw_text(292, 297, "Areas limpas: " + string(limpas) + "/3");
+        draw_text(682, 297, pia_virada ? "Verso" : "Frente");
+
+        // Cuba, alimento genérico e pontos da face que está voltada para cima.
+        draw_set_color(make_color_rgb(117, 145, 149));
+        draw_roundrect(317, 333, 963, 527, false);
+        draw_set_color(make_color_rgb(62, 95, 105));
+        draw_roundrect(332, 348, 948, 512, false);
+        draw_set_color(make_color_rgb(65, 118, 63));
+        draw_ellipse(pia_x - 90, pia_y - 30, pia_x + 90, pia_y + 30, false);
+        draw_set_color(make_color_rgb(153, 198, 98));
+        draw_ellipse(pia_x - 83, pia_y - 25, pia_x + 83, pia_y + 25, false);
+        for (var zona = 0; zona < array_length(pia_limpeza); zona++) {
+            if (pia_virada != (zona == 1)) continue;
+            var ponto_x = pia_x + (zona - 1) * 55;
+            var avancou = pia_limpeza[zona];
+            draw_set_color(avancou >= 1 ? cor_verde : cor_madeira);
+            draw_circle(ponto_x, pia_y, avancou >= 1 ? 8 : 16 - 8 * avancou, false);
+        }
+        draw_set_color(make_color_rgb(190, 218, 219));
+        draw_roundrect(572, 332, 628, 358, false);
+        draw_set_color(make_color_rgb(164, 229, 255));
+        draw_set_alpha(0.55);
+        draw_rectangle(580, 358, 620, 450, false);
+        draw_set_alpha(1);
+        draw_set_color(cor_escuro);
+        draw_text(292, 545, "WASD ou setas: mover   E: virar   ESC: sair");
+        draw_text(292, 574, "Passe cada marca sob a agua ate ela mudar de cor.");
+    } else {
+        var tempo_x = 292;
+        var tempo_largura = 344;
+        var em_ponto = fogao_tempo >= 0.8 && fogao_tempo <= 1.65;
+        var retirando = array_length(fogao_opcoes) == 0;
+        draw_set_color(cor_escuro);
+        draw_text(292, 275, "Panela");
+        draw_rectangle(328, 341, 582, 413, false);
+        draw_ellipse(328, 385, 582, 440, false);
+        draw_ellipse(305, 349, 345, 379, false);
+        draw_ellipse(565, 349, 605, 379, false);
+        draw_set_color(make_color_rgb(105, 129, 124));
+        draw_ellipse(328, 311, 582, 371, false);
+        draw_set_color(cor_madeira);
+        draw_ellipse(339, 320, 571, 361, false);
+        draw_set_halign(fa_center);
+        draw_set_color(cor_claro);
+        draw_text(455, 333, string(preparo_item) + " na panela");
+        draw_set_halign(fa_left);
+        draw_set_color(cor_escuro);
+        var acao_fogao = retirando ? "E: retire a panela" : "E: adicione o ingrediente";
+        draw_text(292, 454, em_ponto ? acao_fogao : "Espere o marcador entrar na faixa verde");
+        draw_roundrect(tempo_x, 478, tempo_x + tempo_largura, 497, false);
+        draw_set_color(cor_verde);
+        draw_rectangle(tempo_x + tempo_largura * 0.4, 478, tempo_x + tempo_largura * 0.825, 497, false);
+        var marca_x = tempo_x + tempo_largura * (fogao_tempo / 2.0);
+        draw_set_color(cor_ouro);
+        draw_rectangle(marca_x - 2, 475, marca_x + 2, 500, false);
+        draw_set_color(cor_escuro);
+        draw_text(292, 516, retirando ? "Todos os ingredientes ja estao na panela." : "Selecionado: " + fogao_opcoes[fogao_escolha]);
+        draw_text(292, 545, "Setas: trocar ingrediente   |   ESC: sair");
+        draw_text(292, 574, mensagem_preparo);
+
+        draw_set_color(cor_painel);
+        draw_text_transformed(687, 271, "ORDEM DO PREPARO", 1.1, 1.1, 0);
+        for (var ordem = 0; ordem <= array_length(preparo_ingredientes); ordem++) {
+            var item_y = 302 + ordem * 24;
+            var passo = ordem == array_length(preparo_ingredientes) ? "Retirar panela" : preparo_ingredientes[ordem];
+            if (ordem == preparo_item) {
+                draw_set_color(make_color_rgb(207, 232, 193));
+                draw_roundrect(681, item_y - 2, 993, item_y + 19, false);
+            }
+            draw_set_color(ordem < preparo_item ? cor_verde : cor_escuro);
+            draw_text(692, item_y, string(ordem + 1) + ". " + passo);
+        }
+        draw_set_color(cor_painel);
+        draw_text(692, 522, "1. Escolha o ingrediente destacado.");
+        draw_text(692, 546, "2. Na faixa verde, pressione E.");
+        draw_text(692, 570, "3. Repita. No fim, use E no verde");
+        draw_text(709, 589, "para retirar a panela.");
+    }
+}
+
 // Restaura o estado de desenho
 draw_set_alpha(1);
 draw_set_halign(fa_left);
