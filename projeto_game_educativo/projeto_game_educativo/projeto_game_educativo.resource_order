@@ -86,5 +86,7 @@
     {"name":"snd_passo","order":89,"path":"sounds/snd_passo/snd_passo.yy",},
     {"name":"snd_reinicio","order":90,"path":"sounds/snd_reinicio/snd_reinicio.yy",},
     {"name":"snd_seta","order":91,"path":"sounds/snd_seta/snd_seta.yy",},
+    {"name":"snd_quiz_acerto","order":92,"path":"sounds/snd_quiz_acerto/snd_quiz_acerto.yy",},
+    {"name":"snd_quiz_erro","order":93,"path":"sounds/snd_quiz_erro/snd_quiz_erro.yy",},
   ],
 }

@@ -144,8 +144,10 @@ draw_sprite_ext(chef_sprite, floor(chef_frame), chef_gui_x, chef_gui_y,
                 1.23, 1.23, 0, c_white, 1);
 draw_set_color(cor_escuro);
 draw_set_halign(fa_center);
-draw_text(chef_gui_x, chef_gui_y - 63, chef_atual().nome);
+draw_set_valign(fa_bottom);
+draw_text(chef_gui_x, chef_gui_y - sprite_get_yoffset(chef_sprite) * 1.23 - 4, chef_atual().nome);
 draw_set_halign(fa_left);
+draw_set_valign(fa_top);
 
 draw_set_color(c_white);
 desenhar_personagem(ui_map_x(player_x), ui_map_y(player_y), 1.23,
@@ -337,10 +339,7 @@ var total_necessario = 3;
 if (missao_ativa && !jogo_concluido) {
     total_necessario = array_length(missoes[indice_missao].ingredientes);
 }
-draw_text(1033, 50,
-    string(array_length(sacola)) + "/" +
-    string(total_necessario) + " ingredientes"
-);
+draw_text_transformed(1033, 46, string(array_length(sacola)), 1.6, 1.6, 0);
 
 // Itens coletados e espacos vazios.
 var sacola_inicio = max(0, array_length(sacola) - 3);
@@ -417,13 +416,32 @@ draw_text_ext(41, 680, msg_rodape, 18, 855);
 draw_set_color(cor_escuro);
 draw_roundrect(938, 646, 1265, 710, false);
 draw_set_color(cor_ouro);
-draw_text(955, 654, "CONTROLES");
+draw_text(955, 650, "CONTROLES");
+
+var desenhar_tecla = function(_x, _y, _rotulo) {
+    var largura = max(22, ceil(string_width(_rotulo) * 0.85) + 10);
+    draw_set_color(make_color_rgb(100, 122, 110));
+    draw_roundrect(_x, _y, _x + largura, _y + 17, false);
+    draw_set_color(make_color_rgb(229, 237, 226));
+    draw_roundrect(_x + 1, _y + 1, _x + largura - 1, _y + 14, false);
+    draw_set_color(make_color_rgb(28, 42, 36));
+    draw_text_transformed(_x + (largura - string_width(_rotulo) * 0.85) / 2, _y + 1, _rotulo, 0.85, 0.85, 0);
+    return _x + largura + 5;
+};
+
+var x_mover = desenhar_tecla(950, 671, "WASD");
+x_mover = desenhar_tecla(x_mover, 671, "SETAS");
+var x_interagir = desenhar_tecla(950, 690, "E");
+var x_loja = desenhar_tecla(1128, 671, "L");
+var x_responder = desenhar_tecla(1128, 690, "1-4");
 draw_set_color(c_white);
-draw_text(955, 674, "WASD / SETAS  Mover   |   L  Loja");
-draw_text(955, 693, "E  Interagir   |   1-4  Responder");
+draw_text(x_mover, 672, "Mover");
+draw_text(x_interagir, 691, "Interagir");
+draw_text(x_loja, 672, "Loja");
+draw_text(x_responder, 691, "Responder");
 
 // -------------------------------------------------------------
-// 10. PERGUNTA NUTRICIONAL (MODAL CENTRAL)
+// 10. PERGUNTA NUTRICIONAL E RESULTADO (MODAL CENTRAL)
 // -------------------------------------------------------------
 if (pergunta_ativa) {
     draw_set_alpha(0.64);
@@ -437,16 +455,38 @@ if (pergunta_ativa) {
     draw_roundrect(246, 193, 1034, 615, false);
     draw_set_color(cor_painel);
     draw_roundrect(262, 205, 1018, 252, false);
-    draw_set_color(cor_ouro);
-    draw_text_transformed(288, 214, "DESAFIO DE NUTRICAO", 1.38, 1.38, 0);
-    draw_set_color(cor_escuro);
-    draw_text_ext(288, 273, pergunta, 21, 684);
-    for (var p = 0; p < array_length(opcoes); p++) {
-        var opt_y = 366 + 57 * p;
-        draw_set_color(make_color_rgb(220, 230, 215));
-        draw_roundrect(285, opt_y, 850, opt_y + 46, false);
+    var resposta_certa = resultado_pergunta == "acerto";
+    var resposta_errada = resultado_pergunta == "erro";
+    var titulo_pergunta = "DESAFIO DE NUTRICAO";
+    if (resposta_certa) titulo_pergunta = "RESPOSTA CORRETA!";
+    if (resposta_errada) titulo_pergunta = "RESPOSTA INCORRETA!";
+    draw_set_color(resposta_errada ? make_color_rgb(255, 180, 162) : cor_ouro);
+    draw_text_transformed(288, 214, titulo_pergunta, 1.38, 1.38, 0);
+
+    if (resultado_pergunta != "") {
+        if (resposta_certa) {
+            draw_set_color(make_color_rgb(38, 110, 65));
+            draw_text_ext(288, 275, opcoes[correta], 22, 555);
+            draw_set_color(cor_escuro);
+            draw_text_ext(288, 337, explicacao_resposta, 22, 555);
+        } else {
+            draw_set_color(cor_escuro);
+            draw_text_ext(288, 275, "Para tentar novamente, pressione E na mesma estação depois de fechar este aviso.", 22, 555);
+        }
+        draw_set_color(cor_painel);
+        draw_roundrect(285, 536, 606, 581, false);
+        draw_set_color(cor_ouro);
+        draw_text(303, 550, resposta_certa ? "ENTER  Continuar para o minigame" : "ENTER  Voltar à cozinha");
+    } else {
         draw_set_color(cor_escuro);
-        draw_text_ext(307, opt_y + 9, string(p + 1) + ")  " + opcoes[p], 19, 665);
+        draw_text_ext(288, 273, pergunta, 21, 684);
+        for (var p = 0; p < array_length(opcoes); p++) {
+            var opt_y = 366 + 57 * p;
+            draw_set_color(make_color_rgb(220, 230, 215));
+            draw_roundrect(285, opt_y, 850, opt_y + 46, false);
+            draw_set_color(cor_escuro);
+            draw_text_ext(307, opt_y + 9, string(p + 1) + ")  " + opcoes[p], 19, 665);
+        }
     }
 	
 	/// ESTAGIARIO PENSANDO - CAIXA DE PERGUNTAS

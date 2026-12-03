@@ -9,8 +9,8 @@ display_set_gui_maximise(window_get_width() / 1280, window_get_height() / 720);
 // Estado inicial da animacao a cada frame
 if (pergunta_bloqueio > 0) pergunta_bloqueio--;
 player_andando = false;
-// Cronometro em segundos reais: ativo em perguntas, minigames e montagem.
-if (missao_ativa && tempo_missao_rodando) {
+// Pausa o cronometro enquanto o jogador le a explicacao.
+if (missao_ativa && tempo_missao_rodando && resultado_pergunta != "acerto") {
     tempo_restante_missao = max(0, tempo_restante_missao - delta_time / 1000000);
     if (tempo_restante_missao <= 0) falhar_missao_tempo();
 }
@@ -219,6 +219,23 @@ if(selecao_ativa) {
     }
 }
 
+// Entre o resultado e a confirmacao, as teclas de resposta ficam bloqueadas.
+if (resultado_pergunta != "") {
+    if (keyboard_check_pressed(vk_enter)) {
+        if (resultado_pergunta == "acerto") {
+            iniciar_minigame_setor(setor_atual, indice_ingrediente_pendente);
+            mensagem = "Resposta correta! Conclua o minigame.";
+        } else {
+            indice_ingrediente_pendente = -1;
+            mensagem = "Pressione E na mesma estação para tentar novamente.";
+        }
+        resultado_pergunta = "";
+        pergunta_ativa = false;
+        setor_atual = -1;
+    }
+    exit;
+}
+
 // PERGUNTAS SORTEADAS PELA FAIXA DE DIFICULDADE.
 if(pergunta_ativa && pergunta_bloqueio<=0) {
     var escolha=-1;
@@ -226,17 +243,12 @@ if(pergunta_ativa && pergunta_bloqueio<=0) {
     if(keyboard_check_pressed(ord("2")) || keyboard_check_pressed(vk_numpad2)) escolha=1;
     if(keyboard_check_pressed(ord("3")) || keyboard_check_pressed(vk_numpad3)) escolha=2;
     if(keyboard_check_pressed(ord("4")) || keyboard_check_pressed(vk_numpad4)) escolha=3;
-    if(escolha>=0) {
-        if(escolha==correta) {
-            tocar_som(snd_acerto, 0.8);
-            iniciar_minigame_setor(setor_atual,indice_ingrediente_pendente);
-            mensagem="Resposta correta! Conclua o minigame.";
-        } else {
-            tocar_som(snd_erro, 0.8);
-            mensagem="Resposta incorreta! Tente novamente na estacao.";
+    if (escolha >= 0) {
+        var acertou = escolha == correta;
+        resultado_pergunta = acertou ? "acerto" : "erro";
+        if (!global.mudo) {
+            tocar_som(acertou ? snd_quiz_acerto : snd_quiz_erro, acertou ? 0.8 : 0.6);
         }
-        pergunta_ativa=false;
-        setor_atual=-1;
     }
 }
 

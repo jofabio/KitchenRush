@@ -46,3 +46,21 @@ if (dados[0] == 0 &&
         );
     }
 }
+
+var botao = limites_botao_pular();
+var em_foco = cursor_sobre_botao_pular(botao);
+var cor_destaque = make_color_rgb(254, 207, 118);
+var cor_fundo = make_color_rgb(37, 49, 42);
+
+draw_set_color(em_foco ? cor_destaque : cor_fundo);
+draw_roundrect(botao.x1, botao.y1, botao.x2, botao.y2, false);
+draw_set_color(cor_destaque);
+draw_roundrect(botao.x1, botao.y1, botao.x2, botao.y2, true);
+
+draw_set_color(em_foco ? cor_fundo : c_white);
+draw_set_halign(fa_center);
+draw_set_valign(fa_middle);
+draw_text((botao.x1 + botao.x2) / 2, (botao.y1 + botao.y2) / 2, "Pula intro");
+draw_set_halign(fa_left);
+draw_set_valign(fa_top);
+draw_set_color(c_white);

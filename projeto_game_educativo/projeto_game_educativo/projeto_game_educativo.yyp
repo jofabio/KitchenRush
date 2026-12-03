@@ -105,6 +105,8 @@
     {"id":{"name":"snd_mistura","path":"sounds/snd_mistura/snd_mistura.yy",},},
     {"id":{"name":"snd_moeda","path":"sounds/snd_moeda/snd_moeda.yy",},},
     {"id":{"name":"snd_passo","path":"sounds/snd_passo/snd_passo.yy",},},
+    {"id":{"name":"snd_quiz_acerto","path":"sounds/snd_quiz_acerto/snd_quiz_acerto.yy",},},
+    {"id":{"name":"snd_quiz_erro","path":"sounds/snd_quiz_erro/snd_quiz_erro.yy",},},
     {"id":{"name":"snd_reinicio","path":"sounds/snd_reinicio/snd_reinicio.yy",},},
     {"id":{"name":"snd_seta","path":"sounds/snd_seta/snd_seta.yy",},},
   ],
