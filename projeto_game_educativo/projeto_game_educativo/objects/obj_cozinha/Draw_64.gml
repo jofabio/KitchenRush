@@ -444,6 +444,8 @@ draw_text(x_responder, 691, "Responder");
 // 10. PERGUNTA NUTRICIONAL E RESULTADO (MODAL CENTRAL)
 // -------------------------------------------------------------
 if (pergunta_ativa) {
+    var fonte_anterior = draw_get_font();
+    if (fonte_quiz != -1) draw_set_font(fonte_quiz);
     draw_set_alpha(0.64);
     draw_set_color(cor_escuro);
     draw_rectangle(0, 157, W, 637, false);
@@ -457,7 +459,7 @@ if (pergunta_ativa) {
     draw_roundrect(262, 205, 1018, 252, false);
     var resposta_certa = resultado_pergunta == "acerto";
     var resposta_errada = resultado_pergunta == "erro";
-    var titulo_pergunta = "DESAFIO DE NUTRICAO";
+    var titulo_pergunta = "DESAFIO DE NUTRIÇÃO";
     if (resposta_certa) titulo_pergunta = "RESPOSTA CORRETA!";
     if (resposta_errada) titulo_pergunta = "RESPOSTA INCORRETA!";
     draw_set_color(resposta_errada ? make_color_rgb(255, 180, 162) : cor_ouro);
@@ -474,9 +476,10 @@ if (pergunta_ativa) {
             draw_text_ext(288, 275, "Para tentar novamente, pressione E na mesma estação depois de fechar este aviso.", 22, 555);
         }
         draw_set_color(cor_painel);
-        draw_roundrect(285, 536, 606, 581, false);
+        var texto_continuar = resposta_certa ? "ENTER  Continuar para o minigame" : "ENTER  Voltar à cozinha";
+        draw_roundrect(285, 536, max(606, 321 + ceil(string_width(texto_continuar))), 581, false);
         draw_set_color(cor_ouro);
-        draw_text(303, 550, resposta_certa ? "ENTER  Continuar para o minigame" : "ENTER  Voltar à cozinha");
+        draw_text(303, 550, texto_continuar);
     } else {
         draw_set_color(cor_escuro);
         draw_text_ext(288, 273, pergunta, 21, 684);
@@ -488,7 +491,7 @@ if (pergunta_ativa) {
             draw_text_ext(307, opt_y + 9, string(p + 1) + ")  " + opcoes[p], 19, 665);
         }
     }
-	
+
 	/// ESTAGIARIO PENSANDO - CAIXA DE PERGUNTAS
 	draw_set_color(c_white);
 
@@ -504,6 +507,7 @@ if (pergunta_ativa) {
 	    1
 	);
 
+    draw_set_font(fonte_anterior);
 }
 
 // -------------------------------------------------------------
