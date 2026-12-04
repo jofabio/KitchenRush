@@ -331,7 +331,7 @@ missoes = [
     {nome:"Prato da horta", nivel:"medio", preparo:"", quantidade:5, livre:false, ingredientes:["Peixe", "Arroz integral", "Cenoura", "Tomate", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:475, dica:"Monte um prato de peixe com dois vegetais e suco."},
     {nome:"Almoco colorido", nivel:"dificil", preparo:"ambos", quantidade:5, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:320, kcal_max:550, bonus:500, dica:"Cinco ingredientes; proteina, carboidrato, vegetal e bebida."},
     {nome:"Desafio das calorias", nivel:"dificil", preparo:"ambos", quantidade:6, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:450, kcal_max:650, bonus:600, dica:"Seis ingredientes com bebida; respeite a faixa de energia."},
-    {nome:"O grande desafio do Chef", nivel:"final", preparo:"ambos", quantidade:8, quantidade_min:7, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "fruta", "bebida"], kcal_min:450, kcal_max:650, bonus:800, dica:"Inclua uma bebida e respeite a faixa de energia."}
+    {nome:"O grande desafio do Chef", nivel:"final", preparo:"ambos", quantidade:8, quantidade_min:7, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "fruta", "laticinio", "bebida"], kcal_min:450, kcal_max:650, bonus:800, dica:"Use as 6 estacoes, so perguntas dificeis. Um erro reprova!"}
 ];
 
 
@@ -542,6 +542,15 @@ sortear_pergunta = function(_nivel, _setor) {
     return banco_perguntas[escolhido];
 };
 
+// Indica se a sacola ja tem pelo menos um ingrediente da estacao (setor) informada.
+estacao_na_sacola = function(_setor) {
+    for (var i_est = 0; i_est < array_length(sacola); i_est++) {
+        var al_est = buscar_alimento(sacola[i_est]);
+        if (!is_undefined(al_est) && al_est.setor == _setor) return true;
+    }
+    return false;
+};
+
 // Avalia quantidades, energia e grupos de todos os ingredientes escolhidos.
 avaliar_prato = function() {
     var m=missoes[indice_missao];
@@ -573,6 +582,11 @@ avaliar_prato = function() {
         }
     }
     if (m.nivel == "final" && qtd_vegetais < 2) return {aprovado:false,texto:"O Chef pediu pelo menos dois vegetais."};
+    if (m.nivel == "final") {
+        for (var est = 0; est < array_length(nomes); est++) {
+            if (!estacao_na_sacola(est)) return {aprovado:false,texto:"Desafio final: use as 6 estacoes. Falta: " + nomes[est] + "."};
+        }
+    }
     if (soma<m.kcal_min || soma>m.kcal_max) {
         return {aprovado:false,texto:"Energia " + string(soma) + " kcal. Meta: " + string(m.kcal_min) + "-" + string(m.kcal_max) + " kcal."};
     }
@@ -672,11 +686,9 @@ iniciar_escolha_ingrediente = function(_indice, _setor) {
     indice_ingrediente_pendente = _indice;
     setor_atual = _setor;
     var m=missoes[indice_missao];
-    if (m.nivel=="final") {
-        iniciar_minigame_setor(_setor,_indice);
-        mensagem="Desafio final: sem perguntas nem dicas!";
-    } else {
-        var q=sortear_pergunta(m.nivel, _setor);
+    {
+        // Desafio final: so perguntas do nivel dificil. Um erro reprova o jogador.
+        var q=sortear_pergunta(m.nivel=="final" ? "dificil" : m.nivel, _setor);
         if (is_undefined(q)) { mensagem="Nenhuma pergunta cadastrada nesta estacao e nivel."; return; }
         pergunta=q.pergunta;
         opcoes=q.opcoes;
@@ -703,6 +715,14 @@ abrir_estacao = function(_setor) {
         }
         mensagem="Nenhum ingrediente pendente nesta estacao.";
         return;
+    }
+    if (m.nivel=="final" && estacao_na_sacola(_setor)) {
+        var faltam_est = 0;
+        for (var e_f = 0; e_f < array_length(nomes); e_f++) if (!estacao_na_sacola(e_f)) faltam_est++;
+        if (m.quantidade - array_length(sacola) <= faltam_est) {
+            mensagem="Reserve espaco: ainda faltam " + string(faltam_est) + " estacao(oes) no prato. Use R para remover um item.";
+            return;
+        }
     }
     selecao_opcoes=[];
     selecao_setor=_setor;
@@ -990,8 +1010,8 @@ tempo_total_missao = 0;
 tempo_missao_rodando = false;
 falha_missao_visivel = 0;
 
-falhar_missao_tempo = function() {
-    tocar_som(snd_missao_falhou, 1);
+// Limpa tudo que pertence a missao em andamento (usado na falha por tempo e na reprovacao do final).
+limpar_estado_missao = function() {
     tempo_missao_rodando = false;
     tempo_restante_missao = 0;
     missao_ativa = false;
@@ -1020,9 +1040,77 @@ falhar_missao_tempo = function() {
     fogao_concluido = false;
     estacao_preparo = "";
     for (var f = 0; f < array_length(concluidos); f++) concluidos[f] = false;
+};
+
+falhar_missao_tempo = function() {
+    tocar_som(snd_missao_falhou, 1);
+    limpar_estado_missao();
     mensagem = "MISSAO FALHOU! TEMPO ESGOTADO! Fale com o Chef para tentar novamente.";
     mensagem_missao = "Tempo esgotado! Reinicie esta receita com o Chef.";
     falha_missao_visivel = 4;
+};
+
+
+// =====================================================================
+// DESAFIO FINAL: erro em qualquer pergunta = reprovado
+// A Chefe Sofia avisa, o jogador perde UM cargo e precisa treinar
+// (missoes de reforco) ate recuperar o cargo para refazer o desafio.
+// =====================================================================
+final_indice = array_length(missoes) - 1;
+treino_indices = [5, 6, 7, 8];   // missoes de reforco (medias/dificeis) repetidas ate recuperar o cargo
+treino_pos = 0;
+final_reprovado = false;          // true enquanto o jogador precisa recuperar o cargo
+final_nivel_exigido = 0;          // nivel de cargo que ele precisa voltar a ter
+final_aviso_ativo = false;
+final_aviso_bloqueio = 0;
+final_aviso_sprite = -1;
+final_aviso_cargo_novo = "";
+final_aviso_cargo_exigido = "";
+
+reprovar_desafio_final = function() {
+    var _nivel_antes = nivel_cargo(xp);
+    limpar_estado_missao();
+    indice_ingrediente_pendente = -1;
+
+    // Rebaixa um cargo: o XP volta ao inicio do cargo anterior.
+    var _nivel_novo = max(0, _nivel_antes - 1);
+    xp = cargos_xp[_nivel_novo].xp;
+    atualizar_cargo();
+    final_reprovado = true;
+    final_nivel_exigido = max(1, _nivel_antes);
+    treino_pos = 0;
+    indice_missao = treino_indices[treino_pos];
+
+    // Mentor, musica e cores acompanham o novo cargo.
+    chef_sprite = chef_sprite_do_estado(chef_estado);
+    chef_frame = 0;
+    tocar_musica_do_mentor();
+
+    // Mensagem da Chefe Sofia (ultimo mentor da lista).
+    var _sofia = chefs_por_nivel[array_length(chefs_por_nivel) - 1];
+    final_aviso_sprite = _sofia.cruzados;
+    final_aviso_cargo_novo = cargo;
+    final_aviso_cargo_exigido = cargos_xp[final_nivel_exigido].nome;
+    final_aviso_ativo = true;
+    final_aviso_bloqueio = room_speed;
+    tocar_som(snd_missao_falhou, 1);
+
+    mensagem = "DESAFIO FINAL REPROVADO! Voce voltou ao cargo de " + cargo + ".";
+    mensagem_missao = "Treine nas missoes para recuperar o cargo de " + final_aviso_cargo_exigido + ".";
+    salvar_economia();
+};
+
+// Depois de cada missao de reforco: libera o final se o cargo foi recuperado.
+// Retorna true quando o desafio final foi liberado.
+avancar_treino_final = function() {
+    if (nivel_cargo(xp) >= final_nivel_exigido) {
+        indice_missao = final_indice;
+        final_reprovado = false;
+        return true;
+    }
+    treino_pos = (treino_pos + 1) mod array_length(treino_indices);
+    indice_missao = treino_indices[treino_pos];
+    return false;
 };
 
 // ========================================
@@ -1123,6 +1211,8 @@ economia_estado_inicial = function() {
         xp: 0,
         moedas: 0,
         missao: 0,
+        final_reprovado: false,
+        final_nivel_exigido: 0,
         comprados: ["padrao"],
         equipado: { roupa: "padrao", chapeu: "", oculos: "", acessorio: "" }
     };
@@ -1141,6 +1231,8 @@ carregar_economia = function() {
             if (variable_struct_exists(_d, "xp") && is_real(_d.xp)) _s.xp = _d.xp;
             if (variable_struct_exists(_d, "moedas") && is_real(_d.moedas)) _s.moedas = _d.moedas;
             if (variable_struct_exists(_d, "missao") && is_real(_d.missao)) _s.missao = _d.missao;
+            if (variable_struct_exists(_d, "final_reprovado") && (is_bool(_d.final_reprovado) || is_real(_d.final_reprovado))) _s.final_reprovado = (_d.final_reprovado != 0);
+            if (variable_struct_exists(_d, "final_nivel_exigido") && is_real(_d.final_nivel_exigido)) _s.final_nivel_exigido = _d.final_nivel_exigido;
             // Índice 6 passa a abrir a nova missão. Quem já avançou mantém seu progresso.
             if (!variable_struct_exists(_d, "versao_campanha") && _s.missao >= 7 && _s.missao <= 9) {
                 _s.missao++;
@@ -1164,6 +1256,14 @@ carregar_economia = function() {
         // arquivo corrompido: comeca do zero
         _s = economia_estado_inicial();
     }
+    // Saves antigos podiam ter varios acessorios: mantem apenas o primeiro.
+    var _achou_acess = false;
+    var _cats_a = ["chapeu", "oculos", "acessorio"];
+    for (var ca = 0; ca < array_length(_cats_a); ca++) {
+        if (variable_struct_get(_s.equipado, _cats_a[ca]) == "") continue;
+        if (_achou_acess) variable_struct_set(_s.equipado, _cats_a[ca], "");
+        else _achou_acess = true;
+    }
     return _s;
 };
 
@@ -1172,6 +1272,8 @@ salvar_economia = function() {
         xp: persistir_xp ? xp : 0,
         moedas: global.save.moedas,
         missao: indice_missao,
+        final_reprovado: final_reprovado,
+        final_nivel_exigido: final_nivel_exigido,
         versao_campanha: 2,
         comprados: global.save.comprados,
         equipado: global.save.equipado
@@ -1261,10 +1363,23 @@ item_equipado = function(_id) {
 item_equipar = function(_id) {
     if (!item_comprado(_id)) return { ok: false, erro: "Compre o item primeiro." };
     var _it = item_buscar(_id);
-    // equipa um item por categoria; categorias diferentes ficam equipadas juntas
+    // TRAVA: so um acessorio por vez (chapeu, oculos e acessorio disputam o mesmo espaco).
+    // A roupa (skin) tem espaco proprio e fica guardada enquanto um acessorio estiver em uso.
+    var _trocou = "";
+    if (_it.cat != "roupa") {
+        var _cats_acess = ["chapeu", "oculos", "acessorio"];
+        for (var c = 0; c < array_length(_cats_acess); c++) {
+            var _atual = variable_struct_get(global.save.equipado, _cats_acess[c]);
+            if (_atual != "" && _atual != _id) {
+                var _ant = item_buscar(_atual);
+                if (_ant != undefined) _trocou = _ant.nome;
+            }
+            variable_struct_set(global.save.equipado, _cats_acess[c], "");
+        }
+    }
     variable_struct_set(global.save.equipado, _it.cat, _id);
     salvar_economia();
-    return { ok: true, msg: "Equipado!" };
+    return { ok: true, msg: (_trocou != "") ? ("Equipado! Trocou " + _trocou + " (um acessorio por vez).") : "Equipado!" };
 };
 
 item_desequipar = function(_cat) {
@@ -1302,17 +1417,22 @@ dir_do_sprite = function(_spr) {
 };
 
 // _equip: struct { roupa, chapeu, oculos, acessorio } com os ids equipados.
-// A ordem garante: corpo/roupa embaixo e os acessorios por cima.
+// Mostra SOMENTE um sprite: o do acessorio equipado (se houver) ou, sem acessorio, o da skin.
+// Os sprites de acessorio ja trazem o personagem completo, entao nao se sobrepoe a skin.
 desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
-    var _ordem = ["roupa", "oculos", "chapeu", "acessorio"];
-    for (var i = 0; i < array_length(_ordem); i++) {
-        var _id = variable_struct_get(_equip, _ordem[i]);
-        if (_id == "" && _ordem[i] == "roupa") _id = "padrao";
-        if (_id == "") continue;
-        var _it = item_buscar(_id);
-        if (_it == undefined) continue;
-        draw_sprite_ext(variable_struct_get(_it.spr, _dir), _frame, _x, _y, _esc, _esc, 0, c_white, 1);
+    var _id = "";
+    var _cats_acess = ["chapeu", "oculos", "acessorio"];
+    for (var i = 0; i < array_length(_cats_acess); i++) {
+        var _a = variable_struct_get(_equip, _cats_acess[i]);
+        if (_a != "") { _id = _a; break; }
     }
+    if (_id == "") {
+        _id = variable_struct_get(_equip, "roupa");
+        if (_id == "") _id = "padrao";
+    }
+    var _it = item_buscar(_id);
+    if (_it == undefined) return;
+    draw_sprite_ext(variable_struct_get(_it.spr, _dir), _frame, _x, _y, _esc, _esc, 0, c_white, 1);
 };
 
 // ---------- LOJA: ABRIR E NAVEGAR (chamada todo frame no Step) ----------
@@ -1370,6 +1490,17 @@ atualizar_cargo();
 // Retoma da missao salva. Se o jogador ja tinha terminado todas, comeca um novo ciclo (XP, moedas e itens ficam).
 indice_missao = global.save.missao;
 if (indice_missao < 0 || indice_missao >= array_length(missoes)) indice_missao = 0;
+// Retoma o treino de quem foi reprovado no desafio final.
+final_reprovado = global.save.final_reprovado;
+final_nivel_exigido = global.save.final_nivel_exigido;
+if (final_reprovado) {
+    if (nivel_cargo(xp) >= final_nivel_exigido) { indice_missao = final_indice; final_reprovado = false; }
+    else {
+        treino_pos = 0;
+        for (var i_tr = 0; i_tr < array_length(treino_indices); i_tr++) if (treino_indices[i_tr] == indice_missao) treino_pos = i_tr;
+        indice_missao = treino_indices[treino_pos];
+    }
+}
 
 
 // =====================================================================

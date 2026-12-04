@@ -297,7 +297,7 @@ if (missao_ativa && !jogo_concluido) {
         if (missao_topo.livre) draw_text(26, 132, "Meta: " + string(missao_topo.kcal_min) + "-" + string(missao_topo.kcal_max) + " kcal | " + missao_topo.dica);
         else draw_text(26, 132, "Dica: " + missao_topo.dica);
     }
-    else draw_text(26, 132, "Sem dicas | Requisitos: 7-8 itens; proteina, carboidrato, fruta, 2 vegetais; 450-650 kcal");
+    else draw_text(26, 132, "Final: 6 estacoes, 7-8 itens, 2 vegetais, 450-650 kcal | so perguntas dificeis | 1 erro reprova");
 } else {
     draw_set_color(cor_claro);
     if (jogo_concluido) {
@@ -491,7 +491,8 @@ if (pergunta_ativa) {
     draw_roundrect(262, 205, 1018, 252, false);
     var resposta_certa = resultado_pergunta == "acerto";
     var resposta_errada = resultado_pergunta == "erro";
-    var titulo_pergunta = "DESAFIO DE NUTRIÇÃO";
+    var pergunta_final = (missoes[indice_missao].nivel == "final");
+    var titulo_pergunta = pergunta_final ? "DESAFIO FINAL - PERGUNTA DIFÍCIL" : "DESAFIO DE NUTRIÇÃO";
     if (resposta_certa) titulo_pergunta = "RESPOSTA CORRETA!";
     if (resposta_errada) titulo_pergunta = "RESPOSTA INCORRETA!";
     draw_set_color(resposta_errada ? make_color_rgb(255, 180, 162) : cor_ouro);
@@ -505,10 +506,10 @@ if (pergunta_ativa) {
             draw_text_ext(288, 337, explicacao_resposta, 22, 555);
         } else {
             draw_set_color(cor_escuro);
-            draw_text_ext(288, 275, "Para tentar novamente, pressione E na mesma estação depois de fechar este aviso.", 22, 555);
+            draw_text_ext(288, 275, pergunta_final ? "No desafio final, um único erro encerra a prova. A Chefe Sofia vai avaliar o seu resultado." : "Para tentar novamente, pressione E na mesma estação depois de fechar este aviso.", 22, 555);
         }
         draw_set_color(cor_painel);
-        var texto_continuar = resposta_certa ? "ENTER  Continuar para o minigame" : "ENTER  Voltar à cozinha";
+        var texto_continuar = resposta_certa ? "ENTER  Continuar para o minigame" : (pergunta_final ? "ENTER  Falar com a Chefe Sofia" : "ENTER  Voltar à cozinha");
         draw_roundrect(285, 536, max(606, 321 + ceil(string_width(texto_continuar))), 581, false);
         draw_set_color(cor_ouro);
         draw_text(303, 550, texto_continuar);
@@ -957,6 +958,8 @@ if (loja_aberta) {
             oculos: global.save.equipado.oculos,
             acessorio: global.save.equipado.acessorio
         };
+        // previa mostra so o item selecionado: acessorio (sozinho) ou skin
+        if (lj_ver.cat != "roupa") { lj_prev.chapeu = ""; lj_prev.oculos = ""; lj_prev.acessorio = ""; }
         variable_struct_set(lj_prev, lj_ver.cat, lj_ver.id);
 
         draw_set_halign(fa_center);
@@ -1174,6 +1177,33 @@ if (ficha_ativa) {
     draw_text(ficha_direita - 20, 610, jogo_concluido ? "ENTER / E: ver final" : "ENTER / E: continuar");
     draw_set_halign(fa_left);
     draw_set_font(fonte_ficha_anterior);
+}
+
+// -------------------------------------------------------------
+// AVISO DA CHEFE SOFIA: reprovado no desafio final
+// -------------------------------------------------------------
+if (final_aviso_ativo) {
+    draw_set_alpha(0.8);
+    draw_set_color(c_black);
+    draw_rectangle(0, 0, W, 720, false);
+    draw_set_alpha(1);
+    var aviso_x1 = 170, aviso_y1 = 130, aviso_x2 = 1110, aviso_y2 = 590;
+    draw_set_color(make_color_rgb(113, 38, 42));
+    draw_roundrect(aviso_x1, aviso_y1, aviso_x2, aviso_y2, false);
+    draw_set_color(cor_painel);
+    draw_roundrect(aviso_x1 + 6, aviso_y1 + 6, aviso_x2 - 6, aviso_y2 - 6, false);
+    if (final_aviso_sprite != -1) draw_sprite_ext(final_aviso_sprite, 0, aviso_x1 + 170, aviso_y2 - 45, 4, 4, 0, c_white, 1);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_color(cor_ouro);
+    draw_text_transformed(aviso_x1 + 340, aviso_y1 + 35, "DESAFIO FINAL REPROVADO", 1.5, 1.5, 0);
+    draw_set_color(make_color_rgb(255, 180, 162));
+    draw_text(aviso_x1 + 340, aviso_y1 + 95, "CHEFE SOFIA:");
+    draw_set_color(c_white);
+    draw_text_ext(aviso_x1 + 340, aviso_y1 + 130, "Você ainda não está preparado para se tornar um Chef. Na hora decisiva, um erro é o bastante para perder a cozinha.", 26, 540);
+    draw_text_ext(aviso_x1 + 340, aviso_y1 + 235, "Você voltará ao cargo de " + final_aviso_cargo_novo + ". Treine nas missões, recupere o cargo de " + final_aviso_cargo_exigido + " e volte para refazer o desafio final.", 26, 540);
+    draw_set_color(cor_ouro);
+    draw_text(aviso_x1 + 340, aviso_y2 - 60, "ENTER  Continuar");
 }
 
 // Restaura o estado de desenho
