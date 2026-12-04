@@ -25,6 +25,18 @@ if (ficha_ativa) {
     exit;
 }
 
+// AVISO DA CHEFE SOFIA (reprovado no desafio final): pausa ate o jogador fechar.
+if (final_aviso_ativo) {
+    atualizar_musica_cozinha();
+    if (final_aviso_bloqueio > 0) final_aviso_bloqueio--;
+    else if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)
+          || keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_escape)) {
+        final_aviso_ativo = false;
+        tocar_som(snd_menu_ok, 0.8);
+    }
+    exit;
+}
+
 if (mostrar_botao_menu() && mouse_check_button_pressed(mb_left) && cursor_sobre_botao_menu()) {
     salvar_economia();
     room_goto(rm_menu);
@@ -240,9 +252,9 @@ if (!pergunta_ativa && !preparo_ativo && !selecao_ativa && !loja_aberta) {
                 tempo_missao_rodando=true; falha_missao_visivel=0;
                 xp_inicio_missao=xp;
                 var m=missoes[indice_missao];
-                mensagem="Chef: Missao " + string(indice_missao+1)+" - "+m.nome;
+                mensagem = final_reprovado ? ("Chef: Treino para voltar ao desafio final - " + m.nome) : ("Chef: Missao " + string(indice_missao+1)+" - "+m.nome);
                 if (m.livre) {
-                    mensagem_missao=((m.nivel=="final")?"Escolha de 7 a 8 alimentos":"Escolha "+string(m.quantidade)+" alimentos")+" | kcal "+string(m.kcal_min)+"-"+string(m.kcal_max)+" | grupos: "+string_join_ext(", ",m.requisitos);
+                    mensagem_missao=((m.nivel=="final")?"Final: 7 a 8 alimentos, 1 de CADA estacao, so perguntas dificeis (1 erro reprova)":"Escolha "+string(m.quantidade)+" alimentos")+" | kcal "+string(m.kcal_min)+"-"+string(m.kcal_max)+" | grupos: "+string_join_ext(", ",m.requisitos);
                 } else {
                     mensagem_missao="Colete: "+string_join_ext(", ",m.ingredientes);
                 }
@@ -314,6 +326,9 @@ if (resultado_pergunta != "") {
         if (resultado_pergunta == "acerto") {
             iniciar_minigame_setor(setor_atual, indice_ingrediente_pendente);
             mensagem = "Resposta correta! Conclua o minigame.";
+        } else if (missoes[indice_missao].nivel == "final") {
+            // Desafio final: errou, esta reprovado. Sofia avisa e o cargo cai um nivel.
+            reprovar_desafio_final();
         } else {
             indice_ingrediente_pendente = -1;
             mensagem = "Pressione E na mesma estação para tentar novamente.";
@@ -563,12 +578,18 @@ if (montagem_ativa) {
                         missao_ativa = false;
                         missao_concluida = true;
                         for (var j = 0; j < array_length(concluidos); j++) concluidos[j] = false;
+                        var _era_final = (m.nivel == "final");
+                        var _final_liberado = false;
                         indice_missao++;
+                        if (_era_final) final_reprovado = false;
+                        else if (final_reprovado) _final_liberado = avancar_treino_final();
                         salvar_economia(); // grava a proxima missao
                         if (indice_missao >= array_length(missoes)) {
                             jogo_concluido = true;
                             mensagem_missao = "Todas as receitas concluidas!";
-                        } else mensagem_missao = "Volte ao Chef para a proxima missao! (L abre a loja)";
+                        } else if (_final_liberado) mensagem_missao = "Cargo recuperado! Volte ao Chef: o desafio final esta liberado!";
+                        else if (final_reprovado) mensagem_missao = "Treino concluido! Volte ao Chef para o proximo treino.";
+                        else mensagem_missao = "Volte ao Chef para a proxima missao! (L abre a loja)";
                     }
                 } else {
                     montagem_erros++;
