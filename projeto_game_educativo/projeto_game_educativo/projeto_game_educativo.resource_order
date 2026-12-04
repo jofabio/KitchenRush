@@ -1,6 +1,10 @@
 {
   "FolderOrderSettings":[],
   "ResourceOrderSettings":[
+    {"name":"spr_acessorio_fone_ouvido_baixo","order":106,"path":"sprites/spr_acessorio_fone_ouvido_baixo/spr_acessorio_fone_ouvido_baixo.yy",},
+    {"name":"spr_acessorio_fone_ouvido_cima","order":107,"path":"sprites/spr_acessorio_fone_ouvido_cima/spr_acessorio_fone_ouvido_cima.yy",},
+    {"name":"spr_acessorio_fone_ouvido_direita","order":108,"path":"sprites/spr_acessorio_fone_ouvido_direita/spr_acessorio_fone_ouvido_direita.yy",},
+    {"name":"spr_acessorio_fone_ouvido_esquerda","order":109,"path":"sprites/spr_acessorio_fone_ouvido_esquerda/spr_acessorio_fone_ouvido_esquerda.yy",},
     {"name":"spr_acessorio_gorro_natal_baixo","order":105,"path":"sprites/spr_acessorio_gorro_natal_baixo/spr_acessorio_gorro_natal_baixo.yy",},
     {"name":"spr_acessorio_gorro_natal_cima","order":104,"path":"sprites/spr_acessorio_gorro_natal_cima/spr_acessorio_gorro_natal_cima.yy",},
     {"name":"spr_acessorio_gorro_natal_direita","order":103,"path":"sprites/spr_acessorio_gorro_natal_direita/spr_acessorio_gorro_natal_direita.yy",},

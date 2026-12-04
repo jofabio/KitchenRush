@@ -311,10 +311,11 @@ banco_ingredientes = [
 missoes = [
     {nome:"Refeicao equilibrada", nivel:"facil", preparo:"fogao", quantidade:3, livre:false, ingredientes:["Arroz", "Frango", "Agua"], requisitos:[], kcal_min:0, kcal_max:0, bonus:150, dica:"Colete arroz, frango e agua."},
     {nome:"Cafe da manha nutritivo", nivel:"facil", preparo:"", quantidade:3, livre:false, ingredientes:["Banana", "Leite", "Aveia"], requisitos:[], kcal_min:0, kcal_max:0, bonus:200, dica:"Fruta, laticinio e cereal."},
-    {nome:"Almoco saudavel", nivel:"facil", preparo:"pia", quantidade:3, livre:false, ingredientes:["Peixe", "Batata", "Cenoura"], requisitos:[], kcal_min:0, kcal_max:0, bonus:250, dica:"Proteina, carboidrato e vegetal."},
+    {nome:"Almoco saudavel", nivel:"medio", preparo:"pia", quantidade:3, livre:false, ingredientes:["Peixe", "Batata", "Cenoura"], requisitos:[], kcal_min:0, kcal_max:0, bonus:250, dica:"Proteina, carboidrato e vegetal."},
     {nome:"Lanche energetico", nivel:"medio", preparo:"", quantidade:5, livre:false, ingredientes:["Morango", "Iogurte", "Aveia", "Banana", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:300, dica:"Colete quatro alimentos e suco de laranja."},
     {nome:"Prato do Chef", nivel:"medio", preparo:"", quantidade:4, livre:false, ingredientes:["Frango", "Arroz", "Cenoura", "Feijao"], requisitos:[], kcal_min:0, kcal_max:0, bonus:400, dica:"Combine proteina, carboidrato e vegetal."},
     {nome:"Cafe tropical", nivel:"medio", preparo:"", quantidade:6, livre:false, ingredientes:["Manga", "Iogurte", "Aveia", "Morango", "Leite", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:450, dica:"Combine cinco alimentos e suco de laranja."},
+    {nome:"Prato da horta", nivel:"medio", preparo:"", quantidade:5, livre:false, ingredientes:["Peixe", "Arroz integral", "Cenoura", "Tomate", "Suco de laranja"], requisitos:[], kcal_min:0, kcal_max:0, bonus:475, dica:"Monte um prato de peixe com dois vegetais e suco."},
     {nome:"Almoco colorido", nivel:"dificil", preparo:"ambos", quantidade:5, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:320, kcal_max:550, bonus:500, dica:"Cinco ingredientes; proteina, carboidrato, vegetal e bebida."},
     {nome:"Desafio das calorias", nivel:"dificil", preparo:"ambos", quantidade:6, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "bebida"], kcal_min:450, kcal_max:650, bonus:600, dica:"Seis ingredientes com bebida; respeite a faixa de energia."},
     {nome:"O grande desafio do Chef", nivel:"final", preparo:"ambos", quantidade:8, quantidade_min:7, livre:true, ingredientes:[], requisitos:["proteina", "carboidrato", "vegetal", "fruta", "bebida"], kcal_min:450, kcal_max:650, bonus:800, dica:"Inclua uma bebida e respeite a faixa de energia."}
@@ -532,9 +533,9 @@ sortear_pergunta = function(_nivel, _setor) {
 avaliar_prato = function() {
     var m=missoes[indice_missao];
     var total_coletado = array_length(sacola);
-    var minimo_exigido = (indice_missao == 8) ? m.quantidade_min : m.quantidade;
+    var minimo_exigido = m.nivel == "final" ? m.quantidade_min : m.quantidade;
     if (total_coletado < minimo_exigido || total_coletado > m.quantidade) {
-        var texto_quantidade = (indice_missao == 8) ? "Use de 7 a 8 ingredientes." : "Quantidade exigida: " + string(m.quantidade);
+        var texto_quantidade = m.nivel == "final" ? "Use de 7 a 8 ingredientes." : "Quantidade exigida: " + string(m.quantidade);
         return {aprovado:false, texto:texto_quantidade};
     }
     if (!m.livre) {
@@ -558,7 +559,7 @@ avaliar_prato = function() {
             if (!existe) array_push(grupos,grupo);
         }
     }
-    if (indice_missao==8 && qtd_vegetais<2) return {aprovado:false,texto:"O Chef pediu pelo menos dois vegetais."};
+    if (m.nivel == "final" && qtd_vegetais < 2) return {aprovado:false,texto:"O Chef pediu pelo menos dois vegetais."};
     if (soma<m.kcal_min || soma>m.kcal_max) {
         return {aprovado:false,texto:"Energia " + string(soma) + " kcal. Meta: " + string(m.kcal_min) + "-" + string(m.kcal_max) + " kcal."};
     }
@@ -705,10 +706,12 @@ mensagem_preparo = "";
 // Escala de dificuldade: facil, medio, dificil e desafio final.
 // Valores centralizados para facilitar a calibracao com os testes de usuarios.
 nivel_minigame = function() {
-    if (indice_missao < 3) return 0;
-    if (indice_missao < 6) return 1;
-    if (indice_missao < 8) return 2;
-    return 3;
+    switch (missoes[indice_missao].nivel) {
+        case "facil": return 0;
+        case "medio": return 1;
+        case "dificil": return 2;
+        default: return 3;
+    }
 };
 metas_frutas = [10, 13, 16, 20];
 velocidades_corte = [2, 3, 4, 5];
@@ -779,9 +782,7 @@ banco_montagem = [
 // Limite de erros por tentativa. Ao esgotar, reinicia o minigame atual,
 // sem apagar ingredientes coletados anteriormente. O relogio global continua.
 limite_erros_minigame = function() {
-    if (indice_missao < 3) return 3; // facil
-    if (indice_missao < 6) return 2; // medio
-    return 1;                        // dificil / final
+    return max(1, 3 - nivel_minigame());
 };
 mini_erros = 0;
 mini_reinicios = 0;
@@ -940,8 +941,8 @@ finalizar_ingrediente = function() {
     fruta_bonus_xp=0; minigame_ativo=false; preparo_ativo=false;
     ingrediente_pendente=-1; setor_pendente=-1;
     // cargo atualizado dentro de ganhar_xp()
-    if(ingredientes_coletados==m.quantidade || (indice_missao==8 && ingredientes_coletados>=m.quantidade_min)) {
-        mensagem_missao=(indice_missao==8 && ingredientes_coletados<m.quantidade) ? "Ja pode finalizar com 7 ou coletar mais 1 ingrediente." : "Sacola completa! Confira o prato na bancada.";
+    if(ingredientes_coletados==m.quantidade || (m.nivel=="final" && ingredientes_coletados>=m.quantidade_min)) {
+        mensagem_missao=(m.nivel=="final" && ingredientes_coletados<m.quantidade) ? "Ja pode finalizar com 7 ou coletar mais 1 ingrediente." : "Sacola completa! Confira o prato na bancada.";
         var proxima = proxima_etapa_preparo();
         if (proxima != "" && avaliar_prato().aprovado) mensagem_missao = aviso_proximo_preparo(proxima);
     }
@@ -967,10 +968,10 @@ iniciar_montagem = function() {
 };
 
 // =============================================
-// CRONOMETRO GLOBAL DAS 9 MISSOES (segundos)
+// CRONOMETRO GLOBAL DAS MISSOES (segundos)
 // =============================================
-// 5:00 -> 3:15 (reduz 15s por missao); desafio final retorna a 5:00.
-limites_tempo_missoes = [300, 285, 270, 255, 240, 225, 210, 195, 300];
+// A missão média extra tem 4:00; o desafio final retorna a 5:00.
+limites_tempo_missoes = [300, 285, 270, 255, 240, 225, 240, 210, 195, 300];
 tempo_restante_missao = 0;
 tempo_total_missao = 0;
 tempo_missao_rodando = false;
@@ -1087,6 +1088,8 @@ itens_loja = [
     // ---- ACESSORIOS (um por slot; podem ser usados juntos com qualquer roupa) ----
     ,{ id: "gorro_natal", nome: "Gorro de Natal", cat: "chapeu", preco: 120,
       spr: { baixo: spr_acessorio_gorro_natal_baixo, cima: spr_acessorio_gorro_natal_cima, direita: spr_acessorio_gorro_natal_direita, esquerda: spr_acessorio_gorro_natal_esquerda } },
+    { id: "fone_ouvido", nome: "Fone de ouvido", cat: "chapeu", preco: 120,
+      spr: { baixo: spr_acessorio_fone_ouvido_baixo, cima: spr_acessorio_fone_ouvido_cima, direita: spr_acessorio_fone_ouvido_direita, esquerda: spr_acessorio_fone_ouvido_esquerda } },
     { id: "mascara_preta", nome: "Mascara Preta", cat: "oculos", preco: 90,
       spr: { baixo: spr_acessorio_mascara_preta_baixo, cima: spr_acessorio_mascara_preta_cima, direita: spr_acessorio_mascara_preta_direita, esquerda: spr_acessorio_mascara_preta_esquerda } },
     { id: "tenis_colorido", nome: "Tenis Colorido", cat: "acessorio", preco: 150,
@@ -1125,6 +1128,10 @@ carregar_economia = function() {
             if (variable_struct_exists(_d, "xp") && is_real(_d.xp)) _s.xp = _d.xp;
             if (variable_struct_exists(_d, "moedas") && is_real(_d.moedas)) _s.moedas = _d.moedas;
             if (variable_struct_exists(_d, "missao") && is_real(_d.missao)) _s.missao = _d.missao;
+            // Índice 6 passa a abrir a nova missão. Quem já avançou mantém seu progresso.
+            if (!variable_struct_exists(_d, "versao_campanha") && _s.missao >= 7 && _s.missao <= 9) {
+                _s.missao++;
+            }
             if (variable_struct_exists(_d, "comprados") && is_array(_d.comprados)) {
                 for (var i = 0; i < array_length(_d.comprados); i++) {
                     if (!array_contains(_s.comprados, _d.comprados[i])) array_push(_s.comprados, _d.comprados[i]);
@@ -1152,6 +1159,7 @@ salvar_economia = function() {
         xp: persistir_xp ? xp : 0,
         moedas: global.save.moedas,
         missao: indice_missao,
+        versao_campanha: 2,
         comprados: global.save.comprados,
         equipado: global.save.equipado
     };
