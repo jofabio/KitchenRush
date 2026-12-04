@@ -43,17 +43,36 @@ som_montagem_idx = -1;
 // Nota de cada seta (1 cima, 2 baixo, 3 esquerda, 4 direita) - escala pentatonica
 som_pitch_seta = [1, 1.0, 1.26, 1.498, 1.682];
 
-musica_cozinha = audio_play_sound(mus_cozinha, 1, true);
-audio_sound_gain(musica_cozinha, 0.35 * global.vol_musica, 0);
+musica_cozinha = -1;
+musica_asset_atual = -1;
+musica_antiga = -1;
+musica_antiga_ate = 0;
+musica_entrada_ate = 0;
+musica_volume_alvo = 0;
+
+volume_musica_cozinha = function() {
+    return (preparo_ativo ? 0.12 : 0.35) * global.vol_musica;
+};
+
+atualizar_musica_cozinha = function() {
+    if (musica_antiga != -1 && current_time >= musica_antiga_ate) {
+        musica_antiga = parar_som(musica_antiga);
+    }
+
+    // Atualiza apenas quando o volume mudar para preservar a transicao entre trilhas.
+    var _volume = volume_musica_cozinha();
+    if (musica_cozinha != -1 && _volume != musica_volume_alvo) {
+        musica_volume_alvo = _volume;
+        audio_sound_gain(musica_cozinha, _volume, max(350, musica_entrada_ate - current_time));
+    }
+};
 
 // Chamada todo frame no fim do Step: sons continuos que dependem do estado do jogo.
 atualizar_sons_minigames = function() {
     var _sfx = global.vol_sfx;
 
     // Musica mais baixa durante minigames, para os efeitos aparecerem
-    if (audio_is_playing(musica_cozinha)) {
-        audio_sound_gain(musica_cozinha, (preparo_ativo ? 0.12 : 0.35) * global.vol_musica, 350);
-    }
+    atualizar_musica_cozinha();
 
     // PROTEINAS: fogo cresce e fica mais agudo com a temperatura; chiado na zona ideal
     if (frango_ativo) {
@@ -1171,6 +1190,7 @@ ganhar_xp = function(_qtd) {
         // troca imediata para o mentor do novo nivel
         chef_sprite = chef_sprite_do_estado(chef_estado);
         chef_frame = 0;
+        tocar_musica_do_mentor();
         aviso_cargo = "NOVO CARGO: " + cargo + "!   Mentor: " + chef_atual().nome;
         aviso_cargo_tempo = room_speed * 4;
         tocar_som(snd_cargo, 1);
@@ -1337,10 +1357,10 @@ if (indice_missao < 0 || indice_missao >= array_length(missoes)) indice_missao =
 // Para trocar a ordem, basta reordenar os itens da lista.
 // =====================================================================
 chefs_por_nivel = [
-    { nome: "CHEF",    normal: spr_chef_normal,    pensando: spr_chef_pensando,    orientando: spr_chef_orientando,    cruzados: spr_chef_bracos_cruzados },
-    { nome: "GENNARO", normal: spr_gennaro_normal, pensando: spr_gennaro_pensando, orientando: spr_gennaro_orientando, cruzados: spr_gennaro_bracos_cruzados },
-    { nome: "HIRO",    normal: spr_hiro_normal,    pensando: spr_hiro_pensando,    orientando: spr_hiro_orientando,    cruzados: spr_hiro_bracos_cruzados },
-    { nome: "SOFIA",   normal: spr_sofia_normal,   pensando: spr_sofia_pensando,   orientando: spr_sofia_orientando,   cruzados: spr_sofia_bracos_cruzados }
+    { nome: "CHEF",    musica: mus_cozinha, normal: spr_chef_normal,    pensando: spr_chef_pensando,    orientando: spr_chef_orientando,    cruzados: spr_chef_bracos_cruzados },
+    { nome: "GENNARO", musica: mus_cozinha_gennaro, normal: spr_gennaro_normal, pensando: spr_gennaro_pensando, orientando: spr_gennaro_orientando, cruzados: spr_gennaro_bracos_cruzados },
+    { nome: "HIRO",    musica: mus_cozinha_hiro, normal: spr_hiro_normal,    pensando: spr_hiro_pensando,    orientando: spr_hiro_orientando,    cruzados: spr_hiro_bracos_cruzados },
+    { nome: "SOFIA",   musica: mus_cozinha_sofia, normal: spr_sofia_normal,   pensando: spr_sofia_pensando,   orientando: spr_sofia_orientando,   cruzados: spr_sofia_bracos_cruzados }
 ];
 
 chef_atual = function() {
@@ -1358,8 +1378,32 @@ chef_sprite_do_estado = function(_estado) {
     return _c.normal;
 };
 
+tocar_musica_do_mentor = function() {
+    var _asset = chef_atual().musica;
+    if (_asset == musica_asset_atual) return;
+
+    var _anterior = musica_cozinha;
+    musica_cozinha = audio_play_sound(_asset, 1, true);
+    musica_asset_atual = _asset;
+    musica_volume_alvo = volume_musica_cozinha();
+
+    if (_anterior == -1) {
+        audio_sound_gain(musica_cozinha, musica_volume_alvo, 0);
+        return;
+    }
+
+    parar_som(musica_antiga);
+    musica_antiga = _anterior;
+    musica_antiga_ate = current_time + 800;
+    musica_entrada_ate = current_time + 1200;
+    audio_sound_gain(musica_antiga, 0, 800);
+    audio_sound_gain(musica_cozinha, 0, 0);
+    audio_sound_gain(musica_cozinha, musica_volume_alvo, 1200);
+};
+
 // Ao abrir o jogo, ja comeca com o mentor do nivel salvo
 chef_sprite = chef_sprite_do_estado(chef_estado);
+tocar_musica_do_mentor();
 
 
 // =====================================================================
