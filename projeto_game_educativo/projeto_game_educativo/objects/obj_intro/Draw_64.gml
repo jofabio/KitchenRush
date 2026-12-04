@@ -60,7 +60,7 @@ draw_roundrect(botao.x1, botao.y1, botao.x2, botao.y2, true);
 draw_set_color(em_foco ? cor_fundo : c_white);
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
-draw_text((botao.x1 + botao.x2) / 2, (botao.y1 + botao.y2) / 2, "Pula intro");
+draw_text((botao.x1 + botao.x2) / 2, (botao.y1 + botao.y2) / 2, exibindo_video_final ? "Pular final" : "Pula intro");
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_color(c_white);

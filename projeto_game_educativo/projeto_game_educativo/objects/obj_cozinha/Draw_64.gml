@@ -335,6 +335,20 @@ if (missao_ativa && tempo_missao_rodando) {
     draw_set_halign(fa_left);
 }
 
+if (mostrar_botao_menu()) {
+    var sobre_menu = cursor_sobre_botao_menu();
+    draw_set_color(sobre_menu ? cor_ouro : cor_escuro);
+    draw_roundrect(botao_menu.x1, botao_menu.y1, botao_menu.x2, botao_menu.y2, false);
+    draw_set_color(cor_ouro);
+    draw_roundrect(botao_menu.x1, botao_menu.y1, botao_menu.x2, botao_menu.y2, true);
+    draw_set_color(sobre_menu ? cor_escuro : cor_ouro);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_text((botao_menu.x1 + botao_menu.x2) / 2, (botao_menu.y1 + botao_menu.y2) / 2, "Voltar ao menu");
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+}
+
 // -------------------------------------------------------------
 // 7. SACOLA NO CANTO SUPERIOR DIREITO + LISTA DINAMICA
 // -------------------------------------------------------------
@@ -1157,7 +1171,7 @@ if (ficha_ativa) {
     draw_text(150, 610, ficha_veredito);
     draw_set_halign(fa_right);
     draw_set_color(c_white);
-    draw_text(ficha_direita - 20, 610, "ENTER / E: continuar");
+    draw_text(ficha_direita - 20, 610, jogo_concluido ? "ENTER / E: ver final" : "ENTER / E: continuar");
     draw_set_halign(fa_left);
     draw_set_font(fonte_ficha_anterior);
 }
