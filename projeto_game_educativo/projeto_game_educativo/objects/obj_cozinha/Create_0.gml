@@ -262,6 +262,19 @@ indice_missao = 0;
 missao_ativa = false;
 missao_concluida = false;
 jogo_concluido = false;
+
+botao_menu = { x1: 525, y1: 78, x2: 705, y2: 120 };
+
+mostrar_botao_menu = function() {
+    return !ficha_ativa && !loja_aberta && !pergunta_ativa && !preparo_ativo && !selecao_ativa;
+};
+
+cursor_sobre_botao_menu = function() {
+    return point_in_rectangle(
+        device_mouse_x_to_gui(0), device_mouse_y_to_gui(0),
+        botao_menu.x1, botao_menu.y1, botao_menu.x2, botao_menu.y2
+    );
+};
 pergunta_ativa = false;
 resultado_pergunta = "";
 explicacao_resposta = "";

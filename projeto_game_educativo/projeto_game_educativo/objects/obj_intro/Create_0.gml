@@ -1,12 +1,14 @@
-/// @description Inicializa o video de abertura
+/// @description Inicializa o video de abertura ou de encerramento
 
-abertura_finalizando = false;
+exibindo_video_final = variable_global_exists("reproduzir_video_final") && global.reproduzir_video_final;
+global.reproduzir_video_final = false;
+video_finalizando = false;
 
-finalizar_abertura = function() {
-    if (abertura_finalizando) return;
-    abertura_finalizando = true;
+finalizar_video = function() {
+    if (video_finalizando) return;
+    video_finalizando = true;
     video_close();
-    room_goto(rm_cozinha);
+    room_goto(exibindo_video_final ? rm_menu : rm_cozinha);
 };
 
 limites_botao_pular = function() {
@@ -22,10 +24,11 @@ cursor_sobre_botao_pular = function(_limites) {
     );
 };
 
-video_open("abertura_sabor_de_saber.mp4");
+var arquivo_video = exibindo_video_final ? "final_mestres_do_sabor.mp4" : "abertura_sabor_de_saber.mp4";
+video_open(arquivo_video);
 
 // Reproduz apenas uma vez
 video_enable_loop(false);
 
 // Volume em 80%
-video_set_volume(0.8);
+video_set_volume((variable_global_exists("mudo") && global.mudo) ? 0 : 0.8);

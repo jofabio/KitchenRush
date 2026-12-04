@@ -13,9 +13,21 @@ if (ficha_ativa) {
     else if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)
           || keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_escape)) {
         ficha_ativa = false;
+        if (jogo_concluido) {
+            audio_stop_all();
+            global.reproduzir_video_final = true;
+            room_goto(rm_intro);
+            exit;
+        }
         tempo_mensagem_conclusao = room_speed * 4; // agora sim, o aviso "RECEITA CONCLUIDA"
         tocar_som(snd_menu_ok, 0.8);
     }
+    exit;
+}
+
+if (mostrar_botao_menu() && mouse_check_button_pressed(mb_left) && cursor_sobre_botao_menu()) {
+    salvar_economia();
+    room_goto(rm_menu);
     exit;
 }
 
