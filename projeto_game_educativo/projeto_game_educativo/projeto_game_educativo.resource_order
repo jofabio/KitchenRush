@@ -1,6 +1,18 @@
 {
   "FolderOrderSettings":[],
   "ResourceOrderSettings":[
+    {"name":"spr_acessorio_gorro_natal_baixo","order":105,"path":"sprites/spr_acessorio_gorro_natal_baixo/spr_acessorio_gorro_natal_baixo.yy",},
+    {"name":"spr_acessorio_gorro_natal_cima","order":104,"path":"sprites/spr_acessorio_gorro_natal_cima/spr_acessorio_gorro_natal_cima.yy",},
+    {"name":"spr_acessorio_gorro_natal_direita","order":103,"path":"sprites/spr_acessorio_gorro_natal_direita/spr_acessorio_gorro_natal_direita.yy",},
+    {"name":"spr_acessorio_gorro_natal_esquerda","order":102,"path":"sprites/spr_acessorio_gorro_natal_esquerda/spr_acessorio_gorro_natal_esquerda.yy",},
+    {"name":"spr_acessorio_mascara_preta_baixo","order":94,"path":"sprites/spr_acessorio_mascara_preta_baixo/spr_acessorio_mascara_preta_baixo.yy",},
+    {"name":"spr_acessorio_mascara_preta_cima","order":95,"path":"sprites/spr_acessorio_mascara_preta_cima/spr_acessorio_mascara_preta_cima.yy",},
+    {"name":"spr_acessorio_mascara_preta_direita","order":96,"path":"sprites/spr_acessorio_mascara_preta_direita/spr_acessorio_mascara_preta_direita.yy",},
+    {"name":"spr_acessorio_mascara_preta_esquerda","order":97,"path":"sprites/spr_acessorio_mascara_preta_esquerda/spr_acessorio_mascara_preta_esquerda.yy",},
+    {"name":"spr_acessorio_tenis_colorido_baixo","order":101,"path":"sprites/spr_acessorio_tenis_colorido_baixo/spr_acessorio_tenis_colorido_baixo.yy",},
+    {"name":"spr_acessorio_tenis_colorido_cima","order":100,"path":"sprites/spr_acessorio_tenis_colorido_cima/spr_acessorio_tenis_colorido_cima.yy",},
+    {"name":"spr_acessorio_tenis_colorido_direita","order":98,"path":"sprites/spr_acessorio_tenis_colorido_direita/spr_acessorio_tenis_colorido_direita.yy",},
+    {"name":"spr_acessorio_tenis_colorido_esquerda","order":99,"path":"sprites/spr_acessorio_tenis_colorido_esquerda/spr_acessorio_tenis_colorido_esquerda.yy",},
     {"name":"obj_cozinha","order":1,"path":"objects/obj_cozinha/obj_cozinha.yy",},
     {"name":"obj_intro","order":65,"path":"objects/obj_intro/obj_intro.yy",},
     {"name":"obj_menu","order":2,"path":"objects/obj_menu/obj_menu.yy",},
