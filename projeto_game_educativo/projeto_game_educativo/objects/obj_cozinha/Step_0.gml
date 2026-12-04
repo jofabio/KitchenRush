@@ -216,7 +216,7 @@ if (!pergunta_ativa && !preparo_ativo && !selecao_ativa && !loja_aberta) {
     if (keyboard_check_pressed(ord("E"))) {
         tocar_som(snd_interagir, 0.5);
         if (point_distance(player_x,player_y,480,400)<85) {
-            if (jogo_concluido) mensagem="Chef: Parabens! As nove missoes foram concluidas!";
+            if (jogo_concluido) mensagem="Chef: Parabens! As " + string(array_length(missoes)) + " missoes foram concluidas!";
             else if (!missao_ativa) {
                 missao_ativa=true; missao_concluida=false;
                 sacola=[]; ingredientes_coletados=0;
@@ -230,7 +230,7 @@ if (!pergunta_ativa && !preparo_ativo && !selecao_ativa && !loja_aberta) {
                 var m=missoes[indice_missao];
                 mensagem="Chef: Missao " + string(indice_missao+1)+" - "+m.nome;
                 if (m.livre) {
-                    mensagem_missao=((indice_missao==8)?"Escolha de 7 a 8 alimentos":"Escolha "+string(m.quantidade)+" alimentos")+" | kcal "+string(m.kcal_min)+"-"+string(m.kcal_max)+" | grupos: "+string_join_ext(", ",m.requisitos);
+                    mensagem_missao=((m.nivel=="final")?"Escolha de 7 a 8 alimentos":"Escolha "+string(m.quantidade)+" alimentos")+" | kcal "+string(m.kcal_min)+"-"+string(m.kcal_max)+" | grupos: "+string_join_ext(", ",m.requisitos);
                 } else {
                     mensagem_missao="Colete: "+string_join_ext(", ",m.ingredientes);
                 }

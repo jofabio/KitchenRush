@@ -23,6 +23,10 @@
   },
   "name":"projeto_game_educativo",
   "resources":[
+    {"id":{"name":"spr_acessorio_fone_ouvido_baixo","path":"sprites/spr_acessorio_fone_ouvido_baixo/spr_acessorio_fone_ouvido_baixo.yy",},},
+    {"id":{"name":"spr_acessorio_fone_ouvido_cima","path":"sprites/spr_acessorio_fone_ouvido_cima/spr_acessorio_fone_ouvido_cima.yy",},},
+    {"id":{"name":"spr_acessorio_fone_ouvido_direita","path":"sprites/spr_acessorio_fone_ouvido_direita/spr_acessorio_fone_ouvido_direita.yy",},},
+    {"id":{"name":"spr_acessorio_fone_ouvido_esquerda","path":"sprites/spr_acessorio_fone_ouvido_esquerda/spr_acessorio_fone_ouvido_esquerda.yy",},},
     {"id":{"name":"spr_acessorio_gorro_natal_baixo","path":"sprites/spr_acessorio_gorro_natal_baixo/spr_acessorio_gorro_natal_baixo.yy",},},
     {"id":{"name":"spr_acessorio_gorro_natal_cima","path":"sprites/spr_acessorio_gorro_natal_cima/spr_acessorio_gorro_natal_cima.yy",},},
     {"id":{"name":"spr_acessorio_gorro_natal_direita","path":"sprites/spr_acessorio_gorro_natal_direita/spr_acessorio_gorro_natal_direita.yy",},},
