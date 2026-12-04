@@ -9,15 +9,13 @@ display_set_gui_maximise(window_get_width() / 1280, window_get_height() / 720);
 // Estado inicial da animacao a cada frame
 if (pergunta_bloqueio > 0) pergunta_bloqueio--;
 player_andando = false;
-// Pausa o cronometro enquanto o jogador le a explicacao.
-if (missao_ativa && tempo_missao_rodando && resultado_pergunta != "acerto") {
+// Processa a loja antes do cronometro para pausar assim que ela abre.
+economia_step();
+if (missao_ativa && tempo_missao_rodando && resultado_pergunta != "acerto" && !loja_aberta) {
     tempo_restante_missao = max(0, tempo_restante_missao - delta_time / 1000000);
     if (tempo_restante_missao <= 0) falhar_missao_tempo();
 }
 if (falha_missao_visivel > 0) falha_missao_visivel = max(0, falha_missao_visivel - delta_time / 1000000);
-
-// Loja e avisos de progressao (L abre a loja entre missoes)
-economia_step();
 
 if (estacao_preparo != "") {
     var dt_preparo = min(0.05, delta_time / 1000000);
