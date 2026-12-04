@@ -13,6 +13,8 @@
   "ForcedPrefabProjectReferences":[],
   "IncludedFiles":[
     {"$GMIncludedFile":"","%Name":"abertura_sabor_de_saber.mp4","CopyToMask":-1,"filePath":"datafiles","name":"abertura_sabor_de_saber.mp4","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+    {"$GMIncludedFile":"","%Name":"LiberationMono-Regular.ttf","CopyToMask":-1,"filePath":"datafiles","name":"LiberationMono-Regular.ttf","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+    {"$GMIncludedFile":"","%Name":"LiberationMono-LICENSE.txt","CopyToMask":-1,"filePath":"datafiles","name":"LiberationMono-LICENSE.txt","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
   ],
   "isEcma":false,
   "LibraryEmitters":[],
