@@ -1042,7 +1042,7 @@ moedas_da_missao = function(_m) {
     return 40;
 };
 
-// Categorias da loja. So "roupa" tem itens por enquanto (as 5 skins + o visual padrao).
+// Categorias da loja e espaços de equipamento.
 categorias_loja = [
     { id: "roupa",     nome: "Roupas"     },
     { id: "chapeu",    nome: "Chapeus"    },
@@ -1065,10 +1065,13 @@ itens_loja = [
     { id: "lendario", nome: "Lendario", cat: "roupa", preco: 400,
       spr: { baixo: spr_skin_lendario_baixo, cima: spr_skin_lendario_cima, direita: spr_skin_lendario_direita, esquerda: spr_skin_lendario_esquerda } }
 
-    // Exemplo para quando existirem sprites de chapeu/oculos/acessorio (mesmo formato 64x64,
-    // origem 32,64, 4 frames, uma sprite por direcao). Basta descomentar e ajustar:
-    // ,{ id: "chapeu_chef", nome: "Chapeu de Chef", cat: "chapeu", preco: 120,
-    //   spr: { baixo: spr_chapeu_chef_baixo, cima: spr_chapeu_chef_cima, direita: spr_chapeu_chef_direita, esquerda: spr_chapeu_chef_esquerda } }
+    // ---- ACESSORIOS (um por slot; podem ser usados juntos com qualquer roupa) ----
+    ,{ id: "gorro_natal", nome: "Gorro de Natal", cat: "chapeu", preco: 120,
+      spr: { baixo: spr_acessorio_gorro_natal_baixo, cima: spr_acessorio_gorro_natal_cima, direita: spr_acessorio_gorro_natal_direita, esquerda: spr_acessorio_gorro_natal_esquerda } },
+    { id: "mascara_preta", nome: "Mascara Preta", cat: "oculos", preco: 90,
+      spr: { baixo: spr_acessorio_mascara_preta_baixo, cima: spr_acessorio_mascara_preta_cima, direita: spr_acessorio_mascara_preta_direita, esquerda: spr_acessorio_mascara_preta_esquerda } },
+    { id: "tenis_colorido", nome: "Tenis Colorido", cat: "acessorio", preco: 150,
+      spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } }
 ];
 
 // ---------- ESTADO E SAVE ----------
@@ -1357,3 +1360,318 @@ chef_sprite_do_estado = function(_estado) {
 
 // Ao abrir o jogo, ja comeca com o mentor do nivel salvo
 chef_sprite = chef_sprite_do_estado(chef_estado);
+
+
+// =====================================================================
+// TEMA DA COZINHA POR NIVEL: as cores mudam junto com o cargo e o mentor
+// Ordem = nivel do cargo (0 Estagiario, 1 Assistente, 2 Cozinheiro, 3 Chef).
+// Cada tema: fundo (parede de tras), piso, junta (linhas do piso), madeira (bordas).
+// =====================================================================
+temas_cozinha = [
+    { fundo: make_color_rgb(239, 231, 211), piso: make_color_rgb(218, 204, 178), junta: make_color_rgb(194, 178, 153), madeira: make_color_rgb(113, 81, 58) },
+    { fundo: make_color_rgb(246, 224, 204), piso: make_color_rgb(218, 170, 134), junta: make_color_rgb(184, 130, 98),  madeira: make_color_rgb(128, 62, 42) },
+    { fundo: make_color_rgb(228, 238, 222), piso: make_color_rgb(176, 202, 170), junta: make_color_rgb(138, 166, 134), madeira: make_color_rgb(76, 62, 46) },
+    { fundo: make_color_rgb(228, 231, 242), piso: make_color_rgb(168, 178, 202), junta: make_color_rgb(128, 139, 168), madeira: make_color_rgb(62, 48, 78) }
+];
+tema_atual = temas_cozinha[min(nivel_cargo(xp), array_length(temas_cozinha) - 1)];
+tema_cor_fundo   = tema_atual.fundo;
+tema_cor_piso    = tema_atual.piso;
+tema_cor_junta   = tema_atual.junta;
+tema_cor_madeira = tema_atual.madeira;
+tema_velocidade = 0.05; // 0 a 1: quanto maior, mais rapida a transicao
+
+
+// =====================================================================
+// FICHA NUTRICIONAL DO PRATO (aparece ao concluir a receita)
+// Mostra calorias, nutrientes e beneficios de cada ingrediente usado,
+// os grupos alimentares presentes e uma dica final.
+// Para incluir um alimento novo, adicione uma linha em info_nutricional
+// com o MESMO nome usado em banco_ingredientes.
+// =====================================================================
+info_nutricional = [
+    { nome: "Arroz",           nutrientes: "Carboidratos",                          beneficio: "Fonte de energia para o dia a dia" },
+    { nome: "Arroz integral",  nutrientes: "Carboidratos, fibras, vitaminas B",     beneficio: "Energia com mais saciedade; ajuda o intestino" },
+    { nome: "Frango",          nutrientes: "Proteinas, vitaminas do complexo B",    beneficio: "Ajuda a construir e recuperar os musculos" },
+    { nome: "Peixe",           nutrientes: "Proteinas, omega-3, vitaminas",         beneficio: "Bom para o coracao e para o cerebro" },
+    { nome: "Ovo",             nutrientes: "Proteinas, vitaminas B12 e D, colina",  beneficio: "Ajuda os musculos e o funcionamento do cerebro" },
+    { nome: "Feijao",          nutrientes: "Proteina vegetal, fibras, ferro",       beneficio: "Ajuda a evitar anemia e da saciedade" },
+    { nome: "Lentilha",        nutrientes: "Proteina vegetal, fibras, ferro",       beneficio: "Ajuda a evitar anemia e da saciedade" },
+    { nome: "Aveia",           nutrientes: "Fibras, carboidratos, magnesio",        beneficio: "Da saciedade e ajuda no controle do colesterol" },
+    { nome: "Brocolis",        nutrientes: "Fibras, vitamina C, vitamina K, folato", beneficio: "Reforca a imunidade e ajuda o intestino" },
+    { nome: "Cenoura",         nutrientes: "Betacaroteno (vitamina A), fibras",     beneficio: "Cuida da visao e da pele" },
+    { nome: "Tomate",          nutrientes: "Licopeno, vitamina C, potassio",        beneficio: "Antioxidante que protege as celulas" },
+    { nome: "Abobrinha",       nutrientes: "Agua, fibras, potassio",                beneficio: "Leve e hidratante, com poucas calorias" },
+    { nome: "Pepino",          nutrientes: "Agua, potassio, vitamina K",            beneficio: "Hidrata e tem pouquissimas calorias" },
+    { nome: "Batata",          nutrientes: "Carboidratos, potassio, vitamina C",    beneficio: "Fornece energia e potassio para os musculos" },
+    { nome: "Batata-doce",     nutrientes: "Carboidratos, fibras, betacaroteno",    beneficio: "Fornece energia e vitamina A para a visao" },
+    { nome: "Banana",          nutrientes: "Potassio, carboidratos, vitamina B6",   beneficio: "Da energia e ajuda o funcionamento dos musculos" },
+    { nome: "Maca",            nutrientes: "Fibras, vitamina C, antioxidantes",     beneficio: "Da saciedade e ajuda o intestino" },
+    { nome: "Morango",         nutrientes: "Vitamina C, antioxidantes, fibras",     beneficio: "Protege as celulas e reforca a imunidade" },
+    { nome: "Manga",           nutrientes: "Vitaminas A e C, fibras",               beneficio: "Protege a visao e reforca a imunidade" },
+    { nome: "Laranja",         nutrientes: "Vitamina C, fibras, folato",            beneficio: "Reforca a imunidade e ajuda a absorver ferro" },
+    { nome: "Leite",           nutrientes: "Calcio, proteinas, vitamina B12",       beneficio: "Fortalece ossos e dentes" },
+    { nome: "Iogurte",         nutrientes: "Calcio, proteinas, bacterias boas",     beneficio: "Fortalece os ossos e ajuda a digestao" },
+    { nome: "Queijo branco",   nutrientes: "Calcio, proteinas",                     beneficio: "Fortalece ossos e dentes" },
+    { nome: "Agua",            nutrientes: "Agua",                                  beneficio: "Hidrata o corpo, sem nenhuma caloria" },
+    { nome: "Suco de laranja", nutrientes: "Vitamina C, acucares naturais",         beneficio: "Reforca a imunidade; melhor sem acucar extra" }
+];
+
+// Beneficio de cada grupo alimentar presente no prato (ordem de exibicao).
+beneficios_grupos = [
+    { grupo: "carboidrato", texto: "Carboidrato: energia para o corpo e o cerebro." },
+    { grupo: "proteina",    texto: "Proteina: constroi e recupera os musculos." },
+    { grupo: "vegetal",     texto: "Vegetal: vitaminas, minerais e fibras para a imunidade." },
+    { grupo: "fruta",       texto: "Fruta: vitaminas e antioxidantes que protegem as celulas." },
+    { grupo: "fibra",       texto: "Fibra: da saciedade e ajuda o intestino a funcionar." },
+    { grupo: "laticinio",   texto: "Laticinio: calcio para ossos e dentes fortes." },
+    { grupo: "bebida",      texto: "Bebida: hidratacao para o corpo funcionar bem." }
+];
+
+ficha_ativa = false;
+ficha_bloqueio = 0;
+ficha_nome = "";
+ficha_itens = [];
+ficha_total_kcal = 0;
+ficha_grupos = [];
+ficha_veredito = "";
+
+buscar_info_nutricional = function(_nome) {
+    for (var i = 0; i < array_length(info_nutricional); i++) {
+        if (info_nutricional[i].nome == _nome) return info_nutricional[i];
+    }
+    return { nome: _nome, nutrientes: "Nutrientes variados", beneficio: "Contribui para uma alimentacao variada" };
+};
+
+// Monta a ficha a partir da sacola (chamar ANTES de esvaziar a sacola).
+montar_ficha_nutricional = function(_nome_receita) {
+    ficha_nome = _nome_receita;
+    ficha_itens = [];
+    ficha_total_kcal = 0;
+    ficha_grupos = [];
+    for (var i = 0; i < array_length(sacola); i++) {
+        var a = buscar_alimento(sacola[i]);
+        if (is_undefined(a)) continue;
+        var info = buscar_info_nutricional(a.nome);
+        ficha_total_kcal += a.kcal;
+        array_push(ficha_itens, { nome: a.nome, kcal: a.kcal, nutrientes: info.nutrientes, beneficio: info.beneficio });
+        for (var g = 0; g < array_length(a.grupos); g++) {
+            if (!array_contains(ficha_grupos, a.grupos[g])) array_push(ficha_grupos, a.grupos[g]);
+        }
+    }
+    var tem_carb = array_contains(ficha_grupos, "carboidrato");
+    var tem_prot = array_contains(ficha_grupos, "proteina");
+    var tem_veg  = array_contains(ficha_grupos, "vegetal");
+    if (tem_carb && tem_prot && tem_veg) ficha_veredito = "Prato equilibrado: energia, proteina e vegetais!";
+    else if (!tem_veg)  ficha_veredito = "Dica: uma refeicao completa tambem inclui vegetais.";
+    else if (!tem_prot) ficha_veredito = "Dica: uma refeicao completa tambem inclui proteinas.";
+    else                ficha_veredito = "Dica: uma refeicao completa tambem inclui carboidratos.";
+    ficha_ativa = true;
+    ficha_bloqueio = 20; // evita fechar sem querer logo ao abrir
+};
+
+
+// =====================================================================
+// BONUS DE RAPIDEZ: quanto mais rapido terminar a missao, mais moedas.
+// Bonus = moedas base x (tempo restante / tempo total) x bonus_velocidade_max,
+// arredondado para multiplos de 5. Ex.: missao de 80 moedas terminada com 60%
+// do tempo sobrando rende 80 + 50 = 130 moedas (com bonus_velocidade_max = 1).
+// Aumente bonus_velocidade_max para premiar mais a rapidez (ou 0 para desligar).
+// =====================================================================
+bonus_velocidade_max = 1.0;
+moedas_base_missao = 0;
+moedas_bonus_rapidez = 0;
+tempo_restante_pct = 0;
+
+bonus_rapidez_atual = function(_m) {
+    var _base = moedas_da_missao(_m);
+    var _frac = clamp(tempo_restante_missao / max(1, tempo_total_missao), 0, 1);
+    return round(_base * _frac * bonus_velocidade_max / 5) * 5;
+};
+
+// =====================================================================
+// DECORACAO DA COZINHA PELA PERSONALIDADE DO MENTOR
+// 0 CHEF: classica e rustica (panelas de cobre, tapete xadrez)
+// 1 GENNARO: italiano (bandeirinhas, alho, pimentas, tapete tricolor)
+// 2 HIRO: oriental e zen (lanternas, petalas, tatame)
+// 3 SOFIA: elegante (lustres, detalhes dourados, tapete real)
+// Tudo e so visual: nao tem colisao. Troca com fade ao subir de nivel.
+// =====================================================================
+decor_nivel = min(nivel_cargo(xp), 3);
+decor_alpha = 1;
+
+desenhar_decoracao = function(_nivel, _a) {
+    if (_a <= 0) return;
+    var t = current_time;
+    // area livre do piso, no centro (entre as estacoes de cima e a bancada)
+    var rx1 = 400, ry1 = 330, rx2 = 880, ry2 = 515;
+    var rcx = (rx1 + rx2) / 2, rcy = (ry1 + ry2) / 2;
+    var ouro = make_color_rgb(226, 180, 80);
+
+    switch (_nivel) {
+        case 0: // ---------------- CHEF: classico ----------------
+            draw_set_alpha(_a);
+            draw_set_color(make_color_rgb(176, 62, 52));
+            draw_rectangle(rx1, ry1, rx2, ry2, false);
+            draw_set_alpha(_a * 0.55);
+            draw_set_color(make_color_rgb(250, 240, 222));
+            for (var xx = rx1 + 12; xx < rx2 - 12; xx += 48) draw_rectangle(xx, ry1, xx + 24, ry2, false);
+            for (var yy = ry1 + 12; yy < ry2 - 12; yy += 48) draw_rectangle(rx1, yy, rx2, yy + 24, false);
+            draw_set_alpha(_a);
+            draw_set_color(make_color_rgb(86, 52, 36));
+            draw_rectangle(rx1, ry1, rx2, ry2, true);
+            draw_rectangle(rx1 + 1, ry1 + 1, rx2 - 1, ry2 - 1, true);
+            // trilhos com panelas de cobre penduradas
+            var trilhos = [[235, 435], [845, 1040]];
+            for (var g = 0; g < 2; g++) {
+                draw_set_color(make_color_rgb(92, 64, 44));
+                draw_line_width(trilhos[g][0], 178, trilhos[g][1], 178, 3);
+                for (var px = trilhos[g][0] + 15; px <= trilhos[g][1] - 10; px += 50) {
+                    draw_set_color(make_color_rgb(110, 110, 110));
+                    draw_line_width(px, 178, px, 194, 2);
+                    draw_set_color(make_color_rgb(184, 115, 51));
+                    draw_circle(px, 206, 13, false);
+                    draw_set_color(make_color_rgb(140, 84, 38));
+                    draw_circle(px, 206, 9, false);
+                    draw_set_color(make_color_rgb(222, 160, 90));
+                    draw_circle(px - 4, 202, 3, false);
+                }
+            }
+            break;
+
+        case 1: // ---------------- GENNARO: italiano ----------------
+            // tapete tricolor
+            var wb = (rx2 - rx1) / 3;
+            draw_set_alpha(_a);
+            draw_set_color(make_color_rgb(0, 146, 70));
+            draw_rectangle(rx1, ry1, rx1 + wb, ry2, false);
+            draw_set_color(make_color_rgb(244, 244, 240));
+            draw_rectangle(rx1 + wb, ry1, rx1 + 2 * wb, ry2, false);
+            draw_set_color(make_color_rgb(206, 43, 55));
+            draw_rectangle(rx1 + 2 * wb, ry1, rx2, ry2, false);
+            draw_set_color(make_color_rgb(70, 46, 34));
+            draw_rectangle(rx1, ry1, rx2, ry2, true);
+            draw_rectangle(rx1 + 1, ry1 + 1, rx2 - 1, ry2 - 1, true);
+            // bandeirinhas verde, branco e vermelho ao longo da parede
+            var cores_it = [make_color_rgb(0, 146, 70), make_color_rgb(244, 244, 240), make_color_rgb(206, 43, 55)];
+            draw_set_color(make_color_rgb(70, 46, 34));
+            draw_line_width(31, 173, 1249, 173, 2);
+            for (var i = 0; 40 + i * 38 < 1230; i++) {
+                var bx = 40 + i * 38;
+                draw_set_color(cores_it[i mod 3]);
+                draw_triangle(bx, 174, bx + 30, 174, bx + 15, 196, false);
+            }
+            // trança de alho (esquerda) e fio de pimentas (direita)
+            draw_set_color(make_color_rgb(110, 90, 60));
+            draw_line_width(330, 172, 330, 236, 2);
+            for (var k = 0; k < 5; k++) {
+                draw_set_color(make_color_rgb(245, 240, 225));
+                draw_circle(330 + (k mod 2) * 6 - 3, 188 + k * 11, 6, false);
+                draw_set_color(make_color_rgb(205, 195, 170));
+                draw_circle(330 + (k mod 2) * 6 - 3, 186 + k * 11, 2, false);
+            }
+            draw_set_color(make_color_rgb(110, 90, 60));
+            draw_line_width(950, 172, 950, 236, 2);
+            for (var k2 = 0; k2 < 5; k2++) {
+                draw_set_color(make_color_rgb(200, 40, 30));
+                draw_ellipse(950 + (k2 mod 2) * 8 - 8, 190 + k2 * 11, 950 + (k2 mod 2) * 8 - 1, 204 + k2 * 11, false);
+            }
+            break;
+
+        case 2: // ---------------- HIRO: oriental / zen ----------------
+            // tatame: duas esteiras
+            draw_set_alpha(_a);
+            draw_set_color(make_color_rgb(190, 198, 128));
+            draw_rectangle(rx1, ry1, rcx - 2, ry2, false);
+            draw_rectangle(rcx + 2, ry1, rx2, ry2, false);
+            draw_set_alpha(_a * 0.25);
+            draw_set_color(make_color_rgb(120, 130, 70));
+            for (var wy = ry1 + 6; wy < ry2; wy += 9) {
+                draw_line(rx1, wy, rcx - 2, wy);
+                draw_line(rcx + 2, wy, rx2, wy);
+            }
+            draw_set_alpha(_a);
+            draw_set_color(make_color_rgb(70, 84, 52));
+            for (var b = 0; b < 3; b++) {
+                draw_rectangle(rx1 + b, ry1 + b, rcx - 2 - b, ry2 - b, true);
+                draw_rectangle(rcx + 2 + b, ry1 + b, rx2 - b, ry2 - b, true);
+            }
+            // lanternas de papel balancando
+            var lan = [260, 330, 400, 870, 940, 1010];
+            for (var L = 0; L < array_length(lan); L++) {
+                var lx = lan[L];
+                var off = sin(t / 650 + L * 1.3) * 3;
+                draw_set_color(make_color_rgb(90, 60, 40));
+                draw_line_width(lx, 172, lx + off, 196, 2);
+                draw_set_color(make_color_rgb(200, 50, 45));
+                draw_ellipse(lx + off - 14, 196, lx + off + 14, 228, false);
+                draw_set_color(make_color_rgb(150, 30, 30));
+                draw_line(lx + off - 7, 198, lx + off - 7, 226);
+                draw_line(lx + off + 7, 198, lx + off + 7, 226);
+                draw_line(lx + off, 196, lx + off, 228);
+                draw_set_color(make_color_rgb(60, 40, 30));
+                draw_rectangle(lx + off - 8, 193, lx + off + 8, 197, false);
+                draw_rectangle(lx + off - 8, 227, lx + off + 8, 231, false);
+                draw_set_color(ouro);
+                draw_line_width(lx + off, 231, lx + off, 244, 2);
+            }
+            // petalas de cerejeira flutuando
+            for (var p = 0; p < 10; p++) {
+                var px2 = 240 + ((p * 149 + t * 0.015 * (1 + (p mod 3))) mod 800);
+                var py2 = 215 + ((p * 83 + t * 0.02) mod 330);
+                draw_set_alpha(_a * 0.8);
+                draw_set_color(make_color_rgb(250, 178, 196));
+                draw_ellipse(px2 - 4, py2 - 2.5, px2 + 4, py2 + 2.5, false);
+            }
+            break;
+
+        case 3: // ---------------- SOFIA: elegante ----------------
+            // tapete vinho com borda dourada e losango central
+            draw_set_alpha(_a);
+            draw_set_color(make_color_rgb(96, 30, 56));
+            draw_rectangle(rx1, ry1, rx2, ry2, false);
+            draw_set_color(ouro);
+            draw_rectangle(rx1 + 6, ry1 + 6, rx2 - 6, ry2 - 6, true);
+            draw_rectangle(rx1 + 10, ry1 + 10, rx2 - 10, ry2 - 10, true);
+            for (var d = 0; d < 2; d++) {
+                var sx = 110 - d * 45, sy = 62 - d * 26;
+                draw_line_width(rcx, rcy - sy, rcx + sx, rcy, 2);
+                draw_line_width(rcx + sx, rcy, rcx, rcy + sy, 2);
+                draw_line_width(rcx, rcy + sy, rcx - sx, rcy, 2);
+                draw_line_width(rcx - sx, rcy, rcx, rcy - sy, 2);
+            }
+            draw_circle(rx1 + 24, ry1 + 24, 4, false);
+            draw_circle(rx2 - 24, ry1 + 24, 4, false);
+            draw_circle(rx1 + 24, ry2 - 24, 4, false);
+            draw_circle(rx2 - 24, ry2 - 24, 4, false);
+            for (var fx = rx1 + 4; fx < rx2; fx += 8) {
+                draw_line(fx, ry1, fx, ry1 - 6);
+                draw_line(fx, ry2, fx, ry2 + 6);
+            }
+            // friso dourado na parede e lustres de cristal
+            draw_line_width(31, 174, 1249, 174, 3);
+            var lus = [330, 640, 950];
+            for (var s = 0; s < array_length(lus); s++) {
+                var sx2 = lus[s];
+                draw_set_alpha(_a * 0.12);
+                draw_set_color(make_color_rgb(255, 230, 150));
+                draw_circle(sx2, 204, 34, false);
+                draw_set_alpha(_a);
+                draw_set_color(ouro);
+                draw_line_width(sx2, 174, sx2, 190, 2);
+                draw_rectangle(sx2 - 22, 190, sx2 + 22, 194, false);
+                for (var cr = -1; cr <= 1; cr++) {
+                    var cxp = sx2 + cr * 16;
+                    draw_set_color(ouro);
+                    draw_line(cxp, 194, cxp, 206);
+                    draw_set_alpha(_a * (0.7 + 0.3 * sin(t / 300 + sx2 + cr)));
+                    draw_set_color(make_color_rgb(190, 225, 255));
+                    draw_triangle(cxp - 4, 206, cxp + 4, 206, cxp, 200, false);
+                    draw_triangle(cxp - 4, 206, cxp + 4, 206, cxp, 214, false);
+                    draw_set_alpha(_a);
+                }
+            }
+            break;
+    }
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+};

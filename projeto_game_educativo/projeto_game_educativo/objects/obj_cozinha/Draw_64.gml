@@ -6,10 +6,16 @@
 // -------------------------------------------------------------
 var W = 1280;
 var H = 720;
-var cor_fundo = make_color_rgb(239, 231, 211);
-var cor_piso = make_color_rgb(218, 204, 178);
-var cor_junta = make_color_rgb(194, 178, 153);
-var cor_madeira = make_color_rgb(113, 81, 58);
+// Cores da cozinha variam conforme o nivel (cargo) com transicao suave.
+var tema_alvo = temas_cozinha[min(nivel_cargo(xp), array_length(temas_cozinha) - 1)];
+tema_cor_fundo   = merge_color(tema_cor_fundo,   tema_alvo.fundo,   tema_velocidade);
+tema_cor_piso    = merge_color(tema_cor_piso,    tema_alvo.piso,    tema_velocidade);
+tema_cor_junta   = merge_color(tema_cor_junta,   tema_alvo.junta,   tema_velocidade);
+tema_cor_madeira = merge_color(tema_cor_madeira, tema_alvo.madeira, tema_velocidade);
+var cor_fundo = tema_cor_fundo;
+var cor_piso = tema_cor_piso;
+var cor_junta = tema_cor_junta;
+var cor_madeira = tema_cor_madeira;
 var cor_painel = make_color_rgb(30, 52, 49);
 var cor_escuro = make_color_rgb(22, 38, 36);
 var cor_claro = make_color_rgb(255, 248, 229);
@@ -52,6 +58,15 @@ draw_rectangle(18, 625, 1262, 632, false);
 // -------------------------------------------------------------
 // 3. ESTACOES PIXEL ART
 // -------------------------------------------------------------
+// Decoracao pela personalidade do mentor (fade ao trocar de nivel).
+var decor_alvo = min(nivel_cargo(xp), array_length(temas_cozinha) - 1);
+if (decor_nivel != decor_alvo) {
+    decor_alpha -= 0.06;
+    if (decor_alpha <= 0) { decor_alpha = 0; decor_nivel = decor_alvo; }
+} else decor_alpha = min(1, decor_alpha + 0.06);
+desenhar_decoracao(decor_nivel, decor_alpha);
+draw_set_alpha(1);
+
 var est_sprites = [
     spr_est_frutas,
     spr_est_verduras,
@@ -314,6 +329,9 @@ if (missao_ativa && tempo_missao_rodando) {
     draw_rectangle(752, 108, 892, 119, false);
     draw_set_color(t_cor);
     draw_rectangle(752, 108, 752 + 140 * total_barra, 119, false);
+    // Bonus de rapidez ao vivo: cai conforme o tempo passa.
+    draw_set_color(cor_ouro);
+    draw_text(822, 120, "Bonus: +" + string(bonus_rapidez_atual(missoes[indice_missao])) + " moedas");
     draw_set_halign(fa_left);
 }
 
@@ -703,6 +721,9 @@ if (tempo_mensagem_conclusao > 0) {
     draw_text_transformed(cx, cy+2, "+"+string(xp_ganho_missao)+" XP", 1.7, 1.7, 0);
     draw_set_color(cor_ouro);
     draw_text_transformed(cx, cy+34, "+"+string(moedas_ganhas_missao)+" moedas", 1.2, 1.2, 0);
+    draw_set_color(make_color_rgb(137, 230, 155));
+    draw_text(cx, cy+84, "Base " + string(moedas_base_missao) + " + rapidez " + string(moedas_bonus_rapidez)
+                       + "  (sobrou " + string(tempo_restante_pct) + "% do tempo)");
     draw_set_color(cor_ouro);
     draw_text(cx, cy+60, classificacao_missao);
     draw_set_color(c_white);
@@ -1045,6 +1066,100 @@ if (estacao_preparo != "") {
         draw_text(692, 570, "3. Repita. No fim, use E no verde");
         draw_text(709, 589, "para retirar a panela.");
     }
+}
+
+// -------------------------------------------------------------
+// 14. FICHA NUTRICIONAL DO PRATO
+// -------------------------------------------------------------
+if (ficha_ativa) {
+    var fonte_ficha_anterior = draw_get_font();
+    if (fonte_quiz != -1) draw_set_font(fonte_quiz);
+    var ficha_direita = 1150;
+    draw_set_alpha(0.7);
+    draw_set_color(cor_escuro);
+    draw_rectangle(0, 157, W, 637, false);
+    draw_set_alpha(1);
+    draw_set_color(make_color_rgb(27, 76, 57));
+    draw_roundrect(130, 165, ficha_direita, 634, false);
+    draw_set_color(cor_ouro);
+    draw_roundrect(130, 165, ficha_direita, 634, true);
+    draw_set_valign(fa_top);
+
+    // Titulo e nome da receita
+    draw_set_halign(fa_center);
+    draw_set_color(cor_ouro);
+    draw_text_transformed(W / 2, 176, "FICHA NUTRICIONAL", 1.5, 1.5, 0);
+    draw_set_color(c_white);
+    draw_text(W / 2, 206, ficha_nome);
+
+    // Total de calorias + grupos alimentares presentes
+    draw_set_halign(fa_left);
+    draw_set_color(make_color_rgb(137, 230, 155));
+    draw_text_transformed(150, 232, string(ficha_total_kcal) + " kcal no prato", 1.3, 1.3, 0);
+    var chip_x = 480;
+    for (var cg = 0; cg < array_length(beneficios_grupos); cg++) {
+        var chip_g = beneficios_grupos[cg].grupo;
+        if (!array_contains(ficha_grupos, chip_g)) continue;
+        var chip_txt = string_upper(string_char_at(chip_g, 1)) + string_delete(chip_g, 1, 1);
+        var chip_w = string_width(chip_txt) + 20;
+        draw_set_color(make_color_rgb(52, 110, 84));
+        draw_roundrect(chip_x, 234, chip_x + chip_w, 256, false);
+        draw_set_color(c_white);
+        draw_text(chip_x + 10, 237, chip_txt);
+        chip_x += chip_w + 8;
+    }
+
+    // Tabela de ingredientes
+    draw_set_color(cor_ouro);
+    draw_text(150, 264, "INGREDIENTE");
+    draw_set_halign(fa_right);
+    draw_text(340, 264, "KCAL");
+    draw_set_halign(fa_left);
+    draw_text(355, 264, "NUTRIENTES");
+    draw_text(685, 264, "BENEFICIOS");
+    draw_line(150, 284, ficha_direita - 20, 284);
+    for (var fi = 0; fi < array_length(ficha_itens); fi++) {
+        var it_f = ficha_itens[fi];
+        var ry = 289 + fi * 26;
+        if (fi mod 2 == 0) {
+            draw_set_alpha(0.25);
+            draw_set_color(cor_escuro);
+            draw_rectangle(146, ry - 2, ficha_direita - 16, ry + 22, false);
+            draw_set_alpha(1);
+        }
+        draw_set_color(c_white);
+        draw_text(150, ry, it_f.nome);
+        draw_set_halign(fa_right);
+        draw_set_color(make_color_rgb(137, 230, 155));
+        draw_text(340, ry, string(it_f.kcal));
+        draw_set_halign(fa_left);
+        draw_set_color(make_color_rgb(220, 230, 215));
+        draw_text(355, ry, it_f.nutrientes);
+        draw_set_color(c_white);
+        draw_text(685, ry, it_f.beneficio);
+    }
+
+    // Beneficios de cada grupo presente
+    draw_set_color(cor_ouro);
+    draw_text(150, 502, "O QUE ESTE PRATO OFERECE:");
+    var lin_g = 0;
+    for (var bg = 0; bg < array_length(beneficios_grupos); bg++) {
+        if (!array_contains(ficha_grupos, beneficios_grupos[bg].grupo)) continue;
+        var col_g = (lin_g < 4) ? 0 : 1;
+        var row_g = (lin_g < 4) ? lin_g : lin_g - 4;
+        draw_set_color(c_white);
+        draw_text(150 + col_g * 500, 524 + row_g * 21, beneficios_grupos[bg].texto);
+        lin_g++;
+    }
+
+    // Veredito e instrucao para continuar
+    draw_set_color(cor_ouro);
+    draw_text(150, 610, ficha_veredito);
+    draw_set_halign(fa_right);
+    draw_set_color(c_white);
+    draw_text(ficha_direita - 20, 610, "ENTER / E: continuar");
+    draw_set_halign(fa_left);
+    draw_set_font(fonte_ficha_anterior);
 }
 
 // Restaura o estado de desenho

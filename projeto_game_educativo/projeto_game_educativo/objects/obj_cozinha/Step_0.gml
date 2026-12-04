@@ -6,6 +6,18 @@ if (keyboard_check_pressed(ord("M"))) { global.mudo = !global.mudo; audio_master
 display_set_gui_maximise(window_get_width() / 1280, window_get_height() / 720);
 
 
+// FICHA NUTRICIONAL: pausa o jogo ate o jogador fechar (ENTER, ESPACO, E ou ESC).
+if (ficha_ativa) {
+    if (ficha_bloqueio > 0) ficha_bloqueio--;
+    else if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)
+          || keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_escape)) {
+        ficha_ativa = false;
+        tempo_mensagem_conclusao = room_speed * 4; // agora sim, o aviso "RECEITA CONCLUIDA"
+        tocar_som(snd_menu_ok, 0.8);
+    }
+    exit;
+}
+
 // Estado inicial da animacao a cada frame
 if (pergunta_bloqueio > 0) pergunta_bloqueio--;
 player_andando = false;
@@ -513,9 +525,15 @@ if (montagem_ativa) {
                         tempo_missao_rodando = false;
                         var m = missoes[indice_missao];
                         mensagem_conclusao = "PARABENS! MISSAO " + string(indice_missao + 1) + " DE " + string(array_length(missoes)) + " CONCLUIDA!";
-                        tempo_mensagem_conclusao = room_speed * 4;
+                        // Mostra a ficha nutricional primeiro; o aviso de conclusao aparece ao fechar.
+                        tempo_mensagem_conclusao = 0;
+                        montar_ficha_nutricional(m.nome);
                         ganhar_xp(m.bonus);
-                        moedas_ganhas_missao = moedas_da_missao(m);
+                        // Moedas = base da dificuldade + bonus de rapidez (tempo que sobrou).
+                        moedas_base_missao = moedas_da_missao(m);
+                        moedas_bonus_rapidez = bonus_rapidez_atual(m);
+                        moedas_ganhas_missao = moedas_base_missao + moedas_bonus_rapidez;
+                        tempo_restante_pct = round(clamp(tempo_restante_missao / max(1, tempo_total_missao), 0, 1) * 100);
                         ganhar_moedas(moedas_ganhas_missao);
                         tocar_som(snd_missao_ok, 1);
                         som_moeda_atraso = round(room_speed * 1.4);
