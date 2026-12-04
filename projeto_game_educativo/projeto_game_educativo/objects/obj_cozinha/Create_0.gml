@@ -1275,8 +1275,8 @@ economia_step = function() {
     if (aviso_cargo_tempo > 0) aviso_cargo_tempo--;
 
     if (!loja_aberta) {
-        // so abre entre missoes, para nao roubar tempo do cronometro
-        if (keyboard_check_pressed(ord("L")) && !missao_ativa && !pergunta_ativa && !preparo_ativo && !selecao_ativa) {
+        // Abre enquanto o jogador esta livre na cozinha.
+        if (keyboard_check_pressed(ord("L")) && !pergunta_ativa && !preparo_ativo && !selecao_ativa) {
             loja_aberta = true;
             tocar_som(snd_loja_abrir, 0.8);
             loja_cat = 0;
