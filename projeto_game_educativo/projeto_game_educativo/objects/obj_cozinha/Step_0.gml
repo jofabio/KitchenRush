@@ -8,6 +8,7 @@ display_set_gui_maximise(window_get_width() / 1280, window_get_height() / 720);
 
 // FICHA NUTRICIONAL: pausa o jogo ate o jogador fechar (ENTER, ESPACO, E ou ESC).
 if (ficha_ativa) {
+    atualizar_musica_cozinha();
     if (ficha_bloqueio > 0) ficha_bloqueio--;
     else if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)
           || keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_escape)) {
