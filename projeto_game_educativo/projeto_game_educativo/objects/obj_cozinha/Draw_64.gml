@@ -358,11 +358,18 @@ draw_roundrect(928, 10, 1269, 151, false);
 draw_set_color(cor_claro);
 draw_roundrect(933, 15, 1264, 146, false);
 
-// Cabecalho compacto para reservar toda a largura do painel aos ingredientes.
+// Icone em coluna exclusiva a esquerda, sem cruzar a lista ou o titulo.
+draw_set_halign(fa_left);
+draw_set_valign(fa_top);
 draw_set_color(c_white);
-draw_sprite_ext(spr_sacola, 0, 955, 42, 0.55, 0.55, 0, c_white, 1);
+var bag_icon_scale = 0.72;
+var bag_icon_left = 944;
+var bag_icon_top = 55;
+var bag_icon_x = bag_icon_left + (sprite_get_xoffset(spr_sacola) - sprite_get_bbox_left(spr_sacola)) * bag_icon_scale;
+var bag_icon_y = bag_icon_top + (sprite_get_yoffset(spr_sacola) - sprite_get_bbox_top(spr_sacola)) * bag_icon_scale;
+draw_sprite_ext(spr_sacola, 0, bag_icon_x, bag_icon_y, bag_icon_scale, bag_icon_scale, 0, c_white, 1);
 draw_set_color(cor_escuro);
-draw_text_transformed(985, 24, "SACOLA", 1.26, 1.26, 0);
+draw_text_transformed(1008, 24, "SACOLA", 1.26, 1.26, 0);
 draw_set_color(make_color_rgb(111, 76, 44));
 var sacola_qtd = array_length(sacola);
 draw_set_halign(fa_right);
@@ -378,11 +385,12 @@ if (missao_ativa && !jogo_concluido) {
 var sacola_slots = max(total_necessario, sacola_qtd);
 var sacola_cols = sacola_slots > 4 ? 2 : 1;
 var sacola_rows = max(1, ceil(sacola_slots / sacola_cols));
-var sacola_col_w = 310 / sacola_cols;
-var sacola_row_h = min(20, 80 / sacola_rows);
+var sacola_list_x = 1008;
+var sacola_col_w = (1254 - sacola_list_x) / sacola_cols;
+var sacola_row_h = min(20, 84 / sacola_rows);
 for (var s = 0; s < sacola_slots; s++) {
-    var bag_x = 945 + (s div sacola_rows) * sacola_col_w;
-    var bag_y = 62 + (s mod sacola_rows) * sacola_row_h;
+    var bag_x = sacola_list_x + (s div sacola_rows) * sacola_col_w;
+    var bag_y = 57 + (s mod sacola_rows) * sacola_row_h;
     var bag_text = "[ ] Aguardando...";
     if (s < sacola_qtd) {
         draw_set_color(make_color_rgb(38, 128, 73));
