@@ -1043,7 +1043,8 @@ iniciar_montagem = function() {
 // CRONOMETRO GLOBAL DAS MISSOES (segundos)
 // =============================================
 // A missão média extra tem 4:00; o desafio final retorna a 5:00.
-limites_tempo_missoes = [300, 285, 270, 255, 240, 225, 240, 210, 195, 300];
+// Missoes dificeis: 60 segundos extras; desafio final permanece em 5:00.
+limites_tempo_missoes = [300, 285, 270, 255, 240, 225, 240, 270, 255, 300];
 tempo_restante_missao = 0;
 tempo_total_missao = 0;
 tempo_missao_rodando = false;
