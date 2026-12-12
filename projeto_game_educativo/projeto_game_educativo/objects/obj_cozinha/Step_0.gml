@@ -505,17 +505,26 @@ if (leite_ativo) {
         else { leite_nivel = 0; mini_registrar_erro("Dosagem incorreta!"); }
     }
 }
-// BEBIDAS - MISTURA ALTERNADA; repeticao da mesma tecla e erro.
+// BEBIDAS - MISTURA RITMICA: tecla e momento corretos.
 if (bebida_ativo) {
-    var batida = 0;
-    if (keyboard_check_pressed(ord("A"))) batida = 1;
-    if (keyboard_check_pressed(ord("D"))) batida = 2;
-    if (batida != 0) {
-        if (batida != bebida_ultima_tecla) {
-            bebida_progresso++; bebida_ultima_tecla = batida;
-            tocar_som(snd_mistura, 0.9, (batida == 1) ? 1.0 : 1.3);
+    bebida_fase += max(0, delta_time / 1000000) * 100 / bebida_periodo;
+    var _a = keyboard_check_pressed(ord("A"));
+    var _d = keyboard_check_pressed(ord("D"));
+    if (_a || _d) {
+        var _batida = (_a && _d) ? 0 : (_a ? 1 : 2);
+        if (_batida == bebida_alvo && bebida_fase >= bebida_zona_ini && bebida_fase <= bebida_zona_fim) {
+            bebida_progresso++;
+            tocar_som(snd_mistura, 0.9, (_batida == 1) ? 1.0 : 1.3);
+            mensagem_preparo = "Boa mistura! Prepare a proxima batida.";
             if (bebida_progresso >= bebida_meta) finalizar_ingrediente();
-        } else mini_registrar_erro("Repita alternando A e D!");
+            else bebida_nova_batida();
+        } else {
+            mini_registrar_erro(_batida != bebida_alvo ? "Tecla incorreta!" : "Fora do ritmo!");
+            bebida_nova_batida();
+        }
+    } else if (bebida_fase >= 100) {
+        mini_registrar_erro("Tempo da batida esgotado!");
+        bebida_nova_batida();
     }
 }
 
