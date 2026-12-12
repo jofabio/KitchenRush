@@ -1081,10 +1081,7 @@ reprovar_desafio_final = function() {
     treino_pos = 0;
     indice_missao = treino_indices[treino_pos];
 
-    // Mentor, musica e cores acompanham o novo cargo.
-    chef_sprite = chef_sprite_do_estado(chef_estado);
-    chef_frame = 0;
-    tocar_musica_do_mentor();
+    // A reprovacao altera o cargo, mas preserva o mentor ate concluir uma missao.
 
     // Mensagem da Chefe Sofia (ultimo mentor da lista).
     var _sofia = chefs_por_nivel[array_length(chefs_por_nivel) - 1];
@@ -1211,6 +1208,7 @@ economia_estado_inicial = function() {
         xp: 0,
         moedas: 0,
         missao: 0,
+        mentor_nivel: -1,
         final_reprovado: false,
         final_nivel_exigido: 0,
         comprados: ["padrao"],
@@ -1228,6 +1226,7 @@ carregar_economia = function() {
         file_text_close(_f);
         var _d = json_parse(_txt);
         if (is_struct(_d)) {
+            if (variable_struct_exists(_d, "mentor_nivel") && is_real(_d.mentor_nivel)) _s.mentor_nivel = _d.mentor_nivel;
             if (variable_struct_exists(_d, "xp") && is_real(_d.xp)) _s.xp = _d.xp;
             if (variable_struct_exists(_d, "moedas") && is_real(_d.moedas)) _s.moedas = _d.moedas;
             if (variable_struct_exists(_d, "missao") && is_real(_d.missao)) _s.missao = _d.missao;
@@ -1272,6 +1271,7 @@ salvar_economia = function() {
         xp: persistir_xp ? xp : 0,
         moedas: global.save.moedas,
         missao: indice_missao,
+        mentor_nivel: persistir_xp ? mentor_nivel : 0,
         final_reprovado: final_reprovado,
         final_nivel_exigido: final_nivel_exigido,
         versao_campanha: 2,
@@ -1306,19 +1306,27 @@ xp_faixa = function() {
 };
 
 ganhar_xp = function(_qtd) {
-    var _antes = nivel_cargo(xp);
     xp += _qtd;
     atualizar_cargo();
-    if (nivel_cargo(xp) > _antes) {
-        // troca imediata para o mentor do novo nivel
-        chef_sprite = chef_sprite_do_estado(chef_estado);
-        chef_frame = 0;
-        tocar_musica_do_mentor();
+    salvar_economia();
+};
+
+// A promocao do mentor ocorre somente apos a conclusao da receita.
+atualizar_mentor_apos_missao = function() {
+    if (missao_ativa || !missao_concluida) return;
+    var _novo = nivel_cargo(xp);
+    if (_novo == mentor_nivel) return;
+    var _antes = mentor_nivel;
+    mentor_nivel = _novo;
+    chef_sprite = chef_sprite_do_estado(chef_estado);
+    chef_frame = 0;
+    chef_tempo = 0;
+    tocar_musica_do_mentor();
+    if (_novo > _antes) {
         aviso_cargo = "NOVO CARGO: " + cargo + "!   Mentor: " + chef_atual().nome;
         aviso_cargo_tempo = room_speed * 4;
         tocar_som(snd_cargo, 1);
     }
-    salvar_economia();
 };
 
 // ---------- MOEDAS ----------
@@ -1486,6 +1494,8 @@ economia_step = function() {
 // ---------- INICIALIZACAO ----------
 global.save = carregar_economia();
 xp = persistir_xp ? global.save.xp : 0;
+// Saves antigos usam o nivel atual; novos saves preservam o mentor confirmado.
+mentor_nivel = persistir_xp && global.save.mentor_nivel >= 0 ? clamp(floor(global.save.mentor_nivel), 0, array_length(cargos_xp) - 1) : nivel_cargo(xp);
 atualizar_cargo();
 // Retoma da missao salva. Se o jogador ja tinha terminado todas, comeca um novo ciclo (XP, moedas e itens ficam).
 indice_missao = global.save.missao;
@@ -1494,7 +1504,7 @@ if (indice_missao < 0 || indice_missao >= array_length(missoes)) indice_missao =
 final_reprovado = global.save.final_reprovado;
 final_nivel_exigido = global.save.final_nivel_exigido;
 if (final_reprovado) {
-    if (nivel_cargo(xp) >= final_nivel_exigido) { indice_missao = final_indice; final_reprovado = false; }
+    if (mentor_nivel >= final_nivel_exigido && nivel_cargo(xp) >= final_nivel_exigido) { indice_missao = final_indice; final_reprovado = false; }
     else {
         treino_pos = 0;
         for (var i_tr = 0; i_tr < array_length(treino_indices); i_tr++) if (treino_indices[i_tr] == indice_missao) treino_pos = i_tr;
@@ -1516,7 +1526,7 @@ chefs_por_nivel = [
 ];
 
 chef_atual = function() {
-    return chefs_por_nivel[min(nivel_cargo(xp), array_length(chefs_por_nivel) - 1)];
+    return chefs_por_nivel[min(mentor_nivel, array_length(chefs_por_nivel) - 1)];
 };
 
 // Estados da animacao: 0 normal, 1 pensando, 2 orientando, 3 bracos cruzados
@@ -1569,7 +1579,7 @@ temas_cozinha = [
     { fundo: make_color_rgb(228, 238, 222), piso: make_color_rgb(176, 202, 170), junta: make_color_rgb(138, 166, 134), madeira: make_color_rgb(76, 62, 46) },
     { fundo: make_color_rgb(228, 231, 242), piso: make_color_rgb(168, 178, 202), junta: make_color_rgb(128, 139, 168), madeira: make_color_rgb(62, 48, 78) }
 ];
-tema_atual = temas_cozinha[min(nivel_cargo(xp), array_length(temas_cozinha) - 1)];
+tema_atual = temas_cozinha[min(mentor_nivel, array_length(temas_cozinha) - 1)];
 tema_cor_fundo   = tema_atual.fundo;
 tema_cor_piso    = tema_atual.piso;
 tema_cor_junta   = tema_atual.junta;
@@ -1692,7 +1702,7 @@ bonus_rapidez_atual = function(_m) {
 // 3 SOFIA: elegante (lustres, detalhes dourados, tapete real)
 // Tudo e so visual: nao tem colisao. Troca com fade ao subir de nivel.
 // =====================================================================
-decor_nivel = min(nivel_cargo(xp), 3);
+decor_nivel = min(mentor_nivel, 3);
 decor_alpha = 1;
 
 desenhar_decoracao = function(_nivel, _a) {
