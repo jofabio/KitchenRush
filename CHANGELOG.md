@@ -4,6 +4,10 @@
 
 As entradas descrevem mudanças de código e documentação. Integração Git não equivale à validação de uma build publicada.
 
+## Personalização
+
+- Adicionado tênis esportivo (180 moedas), variante azul do tênis colorido, com reaproveitamento dos sprites direcionais e das animações. Validação visual pendente.
+
 ## Organização do repositório
 
 - Remoção do projeto alternativo e de três arquivos ZIP redundantes da raiz, preservados na branch backup/antes-limpeza.
