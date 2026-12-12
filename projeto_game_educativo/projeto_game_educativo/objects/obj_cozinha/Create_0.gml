@@ -1239,7 +1239,11 @@ itens_loja = [
     { id: "tenis_colorido", nome: "Tenis Colorido", cat: "acessorio", preco: 150,
       spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } },
     { id: "tenis_esportivo", nome: "Tenis Esportivo", cat: "acessorio", preco: 180,
-      spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } }
+      spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } },
+    { id: "gravata_borboleta", nome: "Gravata Borboleta", cat: "acessorio", preco: 110,
+      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
+    { id: "relogio_pulso", nome: "Relogio de Pulso", cat: "acessorio", preco: 160,
+      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } }
 ];
 
 // ---------- ESTADO E SAVE ----------
@@ -1516,6 +1520,41 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
     if (_it == undefined) return;
     var _spr_item = variable_struct_get(_it.spr, _dir);
     draw_sprite_ext(_spr_item, _frame, _x, _y, _esc, _esc, 0, c_white, 1);
+    // Acessorios desenhados sobre o sprite base; a gravata nao aparece por tras.
+    if (_id == "gravata_borboleta" || _id == "relogio_pulso") {
+        var _acc_color = draw_get_color();
+        var _acc_alpha = draw_get_alpha();
+        draw_set_alpha(1);
+        if (_id == "gravata_borboleta" && _dir != "cima") {
+            var _tie_x = _x + ((_dir == "direita") ? 9 : ((_dir == "esquerda") ? -9 : 0)) * _esc;
+            var _tie_y = _y - 27 * _esc;
+            draw_set_color(make_color_rgb(95, 18, 35));
+            if (_dir != "direita") draw_triangle(_tie_x - 7 * _esc, _tie_y - 4 * _esc,
+                _tie_x, _tie_y, _tie_x - 7 * _esc, _tie_y + 4 * _esc, false);
+            if (_dir != "esquerda") draw_triangle(_tie_x + 7 * _esc, _tie_y - 4 * _esc,
+                _tie_x, _tie_y, _tie_x + 7 * _esc, _tie_y + 4 * _esc, false);
+            draw_set_color(make_color_rgb(198, 49, 65));
+            draw_rectangle(_tie_x - 2 * _esc, _tie_y - 2 * _esc,
+                _tie_x + 2 * _esc, _tie_y + 2 * _esc, false);
+        }
+        if (_id == "relogio_pulso") {
+            // Pulso visivel conforme a direcao; acompanha a oscilacao do passo.
+            var _wrist_x = _x + ((_dir == "esquerda") ? -10 : ((_dir == "direita") ? 7 : 13)) * _esc;
+            var _wrist_y = _y - (19 + ((_frame mod 2) == 0 ? 0 : 1)) * _esc;
+            draw_set_color(make_color_rgb(35, 39, 45));
+            draw_rectangle(_wrist_x - 3 * _esc, _wrist_y - 4 * _esc,
+                _wrist_x + 3 * _esc, _wrist_y + 4 * _esc, false);
+            draw_set_color(make_color_rgb(220, 185, 94));
+            draw_circle(_wrist_x, _wrist_y, 3.5 * _esc, false);
+            draw_set_color(make_color_rgb(32, 52, 69));
+            draw_circle(_wrist_x, _wrist_y, 2.5 * _esc, false);
+            draw_set_color(c_white);
+            draw_line(_wrist_x, _wrist_y, _wrist_x, _wrist_y - 1.5 * _esc);
+            draw_line(_wrist_x, _wrist_y, _wrist_x + 1.5 * _esc, _wrist_y);
+        }
+        draw_set_color(_acc_color);
+        draw_set_alpha(_acc_alpha);
+    }
     // Chapeus adicionais: desenho sobre o sprite base, com aba por direcao.
     if (_id == "bone_azul" || _id == "cartola_preta") {
         var _hat_color = draw_get_color();
