@@ -577,6 +577,7 @@ if (montagem_ativa) {
                         preparo_ativo = false;
                         missao_ativa = false;
                         missao_concluida = true;
+                        atualizar_mentor_apos_missao();
                         for (var j = 0; j < array_length(concluidos); j++) concluidos[j] = false;
                         var _era_final = (m.nivel == "final");
                         var _final_liberado = false;
