@@ -781,7 +781,9 @@ zonas_proteina_fim = [90, 89, 88, 87];
 velocidades_laticinios = [0.65, 0.85, 1.0, 1.1];
 zonas_laticinios_inicio = [75, 76, 77, 78];
 zonas_laticinios_fim = [85, 83, 82, 82];
-metas_bebidas = [10, 14, 18, 22];
+metas_bebidas = [8, 10, 12, 14];
+periodos_bebidas = [1.40, 1.20, 1.05, 0.90];
+janelas_bebidas = [36, 30, 26, 22];
 metas_montagem = [4, 5, 6, 7];
 
 // CORTE
@@ -873,7 +875,7 @@ mini_registrar_erro = function(_mensagem) {
         fruta_aguardando_soltar = true;
     }
     if (leite_ativo) leite_nivel = 0;
-    if (bebida_ativo) { bebida_progresso = 0; bebida_ultima_tecla = 0; }
+    if (bebida_ativo) { bebida_progresso = 0; bebida_nova_batida(); }
     if (montagem_ativa) {
         montagem_posicao = 0; montagem_erros = 0; montagem_fase = 0;
         montagem_cronometro = montagem_tempo_memoria;
@@ -901,8 +903,19 @@ leite_nivel = 0;
 leite_velocidade = 0.65;
 bebida_ativo = false;
 bebida_progresso = 0;
-bebida_ultima_tecla = 0;
-bebida_meta = 10;
+bebida_meta = 8;
+bebida_alvo = 1;
+bebida_fase = 0;
+bebida_periodo = 1.4;
+bebida_janela = 36;
+bebida_zona_ini = 40;
+bebida_zona_fim = 76;
+bebida_nova_batida = function() {
+    bebida_fase = 0;
+    bebida_alvo = irandom_range(1, 2);
+    bebida_zona_ini = irandom_range(32, 64 - bebida_janela div 2);
+    bebida_zona_fim = bebida_zona_ini + bebida_janela;
+};
 leite_zona_inicio = 75;
 leite_zona_fim = 85;
 
@@ -923,6 +936,8 @@ iniciar_minigame_setor = function(_setor, _posicao) {
     leite_zona_inicio = zonas_laticinios_inicio[nivel_atual];
     leite_zona_fim = zonas_laticinios_fim[nivel_atual];
     bebida_meta = metas_bebidas[nivel_atual];
+    bebida_periodo = periodos_bebidas[nivel_atual];
+    bebida_janela = janelas_bebidas[nivel_atual];
     mini_erros = 0; frango_fora_frames = 0; frango_iniciou_aquecimento = false;
     minigame_ativo = true;
     preparo_ativo = true; // bloqueia movimento durante o desafio
@@ -972,8 +987,8 @@ iniciar_minigame_setor = function(_setor, _posicao) {
         case 5: // Bebidas: mistura
             bebida_ativo = true;
             bebida_progresso = 0;
-            bebida_ultima_tecla = 0;
-            mensagem_preparo = "BEBIDAS: alterne A e D ate " + string(bebida_meta) + " pontos!";
+            bebida_nova_batida();
+            mensagem_preparo = "Acerte a tecla indicada quando o marcador estiver na zona verde!";
             break;
     }
 };
