@@ -287,6 +287,7 @@ indice_ingrediente_pendente = -1;
 pergunta_bloqueio = 0;
 mensagem_missao = "Fale com o Chef para iniciar a missao.";
 perguntas_usadas = [];
+perguntas_ultimas = []; // ultimo indice sorteado por estacao e nivel
 frigorifico_verificado = false;
 pia_concluida = false;
 fogao_concluido = false;
@@ -537,8 +538,31 @@ sortear_pergunta = function(_nivel, _setor) {
         }
     }
     if (array_length(disponiveis) == 0) return undefined;
+    // Evita repetir a ultima pergunta quando um novo ciclo comeca.
+    var _chave = string(_setor) + ":" + _nivel;
+    var _ultimo = -1;
+    var _pos = -1;
+    for (var u = 0; u < array_length(perguntas_ultimas); u++) {
+        if (perguntas_ultimas[u].chave == _chave) {
+            _pos = u;
+            _ultimo = perguntas_ultimas[u].indice;
+            break;
+        }
+    }
+    if (array_length(disponiveis) > 1) {
+        for (var v = 0; v < array_length(disponiveis); v++) {
+            if (disponiveis[v] == _ultimo) {
+                array_delete(disponiveis, v, 1);
+                break;
+            }
+        }
+    }
     var escolhido = disponiveis[irandom(array_length(disponiveis) - 1)];
+    var _registro = {chave: _chave, indice: escolhido};
+    if (_pos < 0) array_push(perguntas_ultimas, _registro);
+    else perguntas_ultimas[_pos] = _registro;
     array_push(perguntas_usadas, escolhido);
+    salvar_economia(); // preserva o historico mesmo ao fechar o jogo
     return banco_perguntas[escolhido];
 };
 
@@ -1209,6 +1233,8 @@ economia_estado_inicial = function() {
         moedas: 0,
         missao: 0,
         mentor_nivel: -1,
+        perguntas_usadas: [],
+        perguntas_ultimas: [],
         final_reprovado: false,
         final_nivel_exigido: 0,
         comprados: ["padrao"],
@@ -1226,6 +1252,23 @@ carregar_economia = function() {
         file_text_close(_f);
         var _d = json_parse(_txt);
         if (is_struct(_d)) {
+            if (variable_struct_exists(_d, "perguntas_usadas") && is_array(_d.perguntas_usadas)) {
+                for (var h = 0; h < array_length(_d.perguntas_usadas); h++) {
+                    var _idx = _d.perguntas_usadas[h];
+                    if (is_real(_idx) && _idx == floor(_idx) && _idx >= 0 && _idx < array_length(banco_perguntas) && !array_contains(_s.perguntas_usadas, _idx)) array_push(_s.perguntas_usadas, _idx);
+                }
+            }
+            if (variable_struct_exists(_d, "perguntas_ultimas") && is_array(_d.perguntas_ultimas)) {
+                for (var h2 = 0; h2 < array_length(_d.perguntas_ultimas); h2++) {
+                    var _reg = _d.perguntas_ultimas[h2];
+                    if (!is_struct(_reg)) continue;
+                    if (!variable_struct_exists(_reg, "chave") || !variable_struct_exists(_reg, "indice")) continue;
+                    if (!is_string(_reg.chave) || !is_real(_reg.indice)) continue;
+                    if (_reg.indice != floor(_reg.indice) || _reg.indice < 0 || _reg.indice >= array_length(banco_perguntas)) continue;
+                    var _q = banco_perguntas[_reg.indice];
+                    if (_reg.chave == string(_q.estacao) + ":" + _q.nivel) array_push(_s.perguntas_ultimas, _reg);
+                }
+            }
             if (variable_struct_exists(_d, "mentor_nivel") && is_real(_d.mentor_nivel)) _s.mentor_nivel = _d.mentor_nivel;
             if (variable_struct_exists(_d, "xp") && is_real(_d.xp)) _s.xp = _d.xp;
             if (variable_struct_exists(_d, "moedas") && is_real(_d.moedas)) _s.moedas = _d.moedas;
@@ -1272,6 +1315,8 @@ salvar_economia = function() {
         moedas: global.save.moedas,
         missao: indice_missao,
         mentor_nivel: persistir_xp ? mentor_nivel : 0,
+        perguntas_usadas: perguntas_usadas,
+        perguntas_ultimas: perguntas_ultimas,
         final_reprovado: final_reprovado,
         final_nivel_exigido: final_nivel_exigido,
         versao_campanha: 2,
@@ -1493,6 +1538,8 @@ economia_step = function() {
 
 // ---------- INICIALIZACAO ----------
 global.save = carregar_economia();
+perguntas_usadas = global.save.perguntas_usadas;
+perguntas_ultimas = global.save.perguntas_ultimas;
 xp = persistir_xp ? global.save.xp : 0;
 // Saves antigos usam o nivel atual; novos saves preservam o mentor confirmado.
 mentor_nivel = persistir_xp && global.save.mentor_nivel >= 0 ? clamp(floor(global.save.mentor_nivel), 0, array_length(cargos_xp) - 1) : nivel_cargo(xp);
