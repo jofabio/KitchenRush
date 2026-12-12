@@ -7,7 +7,7 @@
 var W = 1280;
 var H = 720;
 // Cores da cozinha variam conforme o nivel (cargo) com transicao suave.
-var tema_alvo = temas_cozinha[min(nivel_cargo(xp), array_length(temas_cozinha) - 1)];
+var tema_alvo = temas_cozinha[min(mentor_nivel, array_length(temas_cozinha) - 1)];
 tema_cor_fundo   = merge_color(tema_cor_fundo,   tema_alvo.fundo,   tema_velocidade);
 tema_cor_piso    = merge_color(tema_cor_piso,    tema_alvo.piso,    tema_velocidade);
 tema_cor_junta   = merge_color(tema_cor_junta,   tema_alvo.junta,   tema_velocidade);
@@ -59,7 +59,7 @@ draw_rectangle(18, 625, 1262, 632, false);
 // 3. ESTACOES PIXEL ART
 // -------------------------------------------------------------
 // Decoracao pela personalidade do mentor (fade ao trocar de nivel).
-var decor_alvo = min(nivel_cargo(xp), array_length(temas_cozinha) - 1);
+var decor_alvo = min(mentor_nivel, array_length(temas_cozinha) - 1);
 if (decor_nivel != decor_alvo) {
     decor_alpha -= 0.06;
     if (decor_alpha <= 0) { decor_alpha = 0; decor_nivel = decor_alvo; }
@@ -358,32 +358,42 @@ draw_roundrect(928, 10, 1269, 151, false);
 draw_set_color(cor_claro);
 draw_roundrect(933, 15, 1264, 146, false);
 
-// Sprite de 64 x 64, com origem central (32, 32).
-// Ele fica a esquerda dos textos, sem cobrir o contador.
+// Cabecalho compacto para reservar toda a largura do painel aos ingredientes.
 draw_set_color(c_white);
-draw_sprite_ext(spr_sacola, 0, 955, 57, 0.85, 0.85, 0, c_white, 1);
-
-// Titulo e progresso.
+draw_sprite_ext(spr_sacola, 0, 955, 42, 0.55, 0.55, 0, c_white, 1);
 draw_set_color(cor_escuro);
-draw_text_transformed(1031, 24, "SACOLA", 1.26, 1.26, 0);
+draw_text_transformed(985, 24, "SACOLA", 1.26, 1.26, 0);
 draw_set_color(make_color_rgb(111, 76, 44));
+var sacola_qtd = array_length(sacola);
+draw_set_halign(fa_right);
+draw_text_transformed(1250, 22, string(sacola_qtd), 1.6, 1.6, 0);
+draw_set_halign(fa_left);
+
+// Usa a quantidade da receita, inclusive nas missoes livres.
+// Mostra todos os ingredientes desde o primeiro, sem janela de apenas 3 itens.
 var total_necessario = 3;
 if (missao_ativa && !jogo_concluido) {
-    total_necessario = array_length(missoes[indice_missao].ingredientes);
+    total_necessario = missoes[indice_missao].quantidade;
 }
-draw_text_transformed(1033, 46, string(array_length(sacola)), 1.6, 1.6, 0);
-
-// Itens coletados e espacos vazios.
-var sacola_inicio = max(0, array_length(sacola) - 3);
-for (var s = sacola_inicio; s < min(total_necessario, sacola_inicio + 3); s++) {
-    var bag_y = 75 + (s - sacola_inicio) * 20;
-    if (s < array_length(sacola)) {
+var sacola_slots = max(total_necessario, sacola_qtd);
+var sacola_cols = sacola_slots > 4 ? 2 : 1;
+var sacola_rows = max(1, ceil(sacola_slots / sacola_cols));
+var sacola_col_w = 310 / sacola_cols;
+var sacola_row_h = min(20, 80 / sacola_rows);
+for (var s = 0; s < sacola_slots; s++) {
+    var bag_x = 945 + (s div sacola_rows) * sacola_col_w;
+    var bag_y = 62 + (s mod sacola_rows) * sacola_row_h;
+    var bag_text = "[ ] Aguardando...";
+    if (s < sacola_qtd) {
         draw_set_color(make_color_rgb(38, 128, 73));
-        draw_text(1032, bag_y, "[+] " + string(sacola[s]));
+        bag_text = "[+] " + string(sacola[s]);
     } else {
         draw_set_color(make_color_rgb(139, 136, 127));
-        draw_text(1032, bag_y, "[ ] Aguardando...");
     }
+    // Ajusta apenas quando necessario para manter nomes completos dentro da coluna.
+    var bag_scale = min(1, (sacola_col_w - 10) / max(1, string_width(bag_text)),
+                            (sacola_row_h - 2) / max(1, string_height(bag_text)));
+    draw_text_transformed(bag_x, bag_y, bag_text, bag_scale, bag_scale, 0);
 }
 
 // -------------------------------------------------------------
@@ -516,12 +526,26 @@ if (pergunta_ativa) {
     } else {
         draw_set_color(cor_escuro);
         draw_text_ext(288, 273, pergunta, 21, 684);
+        // A largura de quebra acompanha a largura interna real da caixa.
+        // Preserva o espaco do personagem e as quatro alternativas no modal.
+        var opt_x1 = 285, opt_x2 = 850;
+        var opt_h = 52, opt_pad_x = 16, opt_pad_y = 5;
+        var opt_w = opt_x2 - opt_x1 - 2 * opt_pad_x;
+        var opt_inner_h = opt_h - 2 * opt_pad_y;
         for (var p = 0; p < array_length(opcoes); p++) {
             var opt_y = 366 + 57 * p;
+            var opt_text = string(p + 1) + ")  " + opcoes[p];
+            var opt_sep = max(19, string_height("Ag"));
+            var opt_text_h = max(1, string_height_ext(opt_text, opt_sep, opt_w));
+            var opt_text_w = max(1, string_width_ext(opt_text, opt_sep, opt_w));
+            // Reduz somente se o texto quebrado ainda exceder a area interna.
+            var opt_scale = min(1, opt_inner_h / opt_text_h, opt_w / opt_text_w);
             draw_set_color(make_color_rgb(220, 230, 215));
-            draw_roundrect(285, opt_y, 850, opt_y + 46, false);
+            draw_roundrect(opt_x1, opt_y, opt_x2, opt_y + opt_h, false);
             draw_set_color(cor_escuro);
-            draw_text_ext(307, opt_y + 9, string(p + 1) + ")  " + opcoes[p], 19, 665);
+            draw_text_ext_transformed(opt_x1 + opt_pad_x,
+                opt_y + (opt_h - opt_text_h * opt_scale) / 2,
+                opt_text, opt_sep, opt_w, opt_scale, opt_scale, 0);
         }
     }
 
@@ -578,8 +602,8 @@ if (corte_ativo || arroz_ativo || frango_ativo || fruta_ativo || leite_ativo || 
         titulo_mini = "LATICINIOS - MEDIDA CERTA";
         instrucao_mini = "Segure ESPACO; solte entre " + string(leite_zona_inicio) + "% e " + string(leite_zona_fim) + "%.";
     } else if (bebida_ativo) {
-        titulo_mini = "BEBIDAS - MISTURA EQUILIBRADA";
-        instrucao_mini = "Alterne A e D ate completar " + string(bebida_meta) + " pontos.";
+        titulo_mini = "BEBIDAS - MISTURA NO RITMO";
+        instrucao_mini = "Pressione a tecla indicada na zona verde." ;
     }
 
     draw_text_transformed(640, 246, titulo_mini, 1.34, 1.34, 0);
@@ -604,8 +628,8 @@ if (corte_ativo || arroz_ativo || frango_ativo || fruta_ativo || leite_ativo || 
         } else if (leite_ativo) {
             zona_ini = leite_zona_inicio; zona_fim = leite_zona_fim; valor = leite_nivel;
         } else {
-            zona_ini = 0; zona_fim = clamp(bebida_progresso * 100 / max(1, bebida_meta), 0, 100);
-            valor = zona_fim;
+            zona_ini = bebida_zona_ini; zona_fim = bebida_zona_fim;
+            valor = bebida_fase;
         }
         draw_set_color(cor_verde);
         draw_rectangle(bx + bw * zona_ini/100, by,
@@ -636,7 +660,14 @@ if (corte_ativo || arroz_ativo || frango_ativo || fruta_ativo || leite_ativo || 
     } else if (leite_ativo) {
         draw_text(640, 423, "Dosagem: " + string(floor(leite_nivel)) + "%  | Falhas: " + string(mini_erros) + "/" + string(limite_erros_minigame()));
     } else if (bebida_ativo) {
+        draw_set_color(cor_ouro);
+        draw_text_transformed(640, 323, bebida_alvo == 1 ? "[ A ]" : "[ D ]", 1.6, 1.6, 0);
+        draw_set_color(c_white);
         draw_text(640, 423, "Mistura: " + string(bebida_progresso) + "/" + string(bebida_meta) + " | Falhas: " + string(mini_erros) + "/" + string(limite_erros_minigame()));
+        draw_set_color(make_color_rgb(94, 101, 102));
+        draw_roundrect(390, 456, 890, 468, false);
+        draw_set_color(cor_verde);
+        if (bebida_progresso > 0) draw_roundrect(390, 456, 390 + 500 * bebida_progresso / max(1, bebida_meta), 468, false);
     }
     draw_set_color(cor_ouro);
     draw_text_ext(640, 495, mensagem_preparo, 18, 610);
@@ -1109,72 +1140,89 @@ if (ficha_ativa) {
     draw_set_color(c_white);
     draw_text(W / 2, 206, ficha_nome);
 
-    // Total de calorias + grupos alimentares presentes
+    // Desenha texto completo dentro de uma celula, com escala adaptativa.
+    var ficha_celula = function(_x, _y, _w, _h, _txt, _max_scale, _wrap) {
+        var _sep = max(1, string_height("Ag"));
+        var _tw = max(1, _wrap ? string_width_ext(_txt, _sep, _w / _max_scale) : string_width(_txt));
+        var _th = max(1, _wrap ? string_height_ext(_txt, _sep, _w / _max_scale) : string_height(_txt));
+        var _scale = min(_max_scale, _w / _tw, _h / _th);
+        if (_wrap) draw_text_ext_transformed(_x, _y + (_h - _th * _scale) / 2, _txt, _sep, _w / _max_scale, _scale, _scale, 0);
+        else draw_text_transformed(_x, _y + (_h - _th * _scale) / 2, _txt, _scale, _scale, 0);
+    };
+
+    // Total de calorias + grupos alimentares presentes.
     draw_set_halign(fa_left);
     draw_set_color(make_color_rgb(137, 230, 155));
-    draw_text_transformed(150, 232, string(ficha_total_kcal) + " kcal no prato", 1.3, 1.3, 0);
-    var chip_x = 480;
+    ficha_celula(150, 230, 275, 26, string(ficha_total_kcal) + " kcal no prato", 1.15, false);
+    var chip_total = 0;
+    var chip_count = 0;
     for (var cg = 0; cg < array_length(beneficios_grupos); cg++) {
         var chip_g = beneficios_grupos[cg].grupo;
         if (!array_contains(ficha_grupos, chip_g)) continue;
         var chip_txt = string_upper(string_char_at(chip_g, 1)) + string_delete(chip_g, 1, 1);
-        var chip_w = string_width(chip_txt) + 20;
+        chip_total += string_width(chip_txt);
+        chip_count++;
+    }
+    var chip_scale = min(0.85, (690 - chip_count * 18) / max(1, chip_total));
+    var chip_x = 435;
+    for (var cg = 0; cg < array_length(beneficios_grupos); cg++) {
+        var chip_g = beneficios_grupos[cg].grupo;
+        if (!array_contains(ficha_grupos, chip_g)) continue;
+        var chip_txt = string_upper(string_char_at(chip_g, 1)) + string_delete(chip_g, 1, 1);
+        var chip_w = string_width(chip_txt) * chip_scale + 12;
         draw_set_color(make_color_rgb(52, 110, 84));
         draw_roundrect(chip_x, 234, chip_x + chip_w, 256, false);
         draw_set_color(c_white);
-        draw_text(chip_x + 10, 237, chip_txt);
-        chip_x += chip_w + 8;
+        ficha_celula(chip_x + 6, 235, chip_w - 12, 20, chip_txt, chip_scale, false);
+        chip_x += chip_w + 6;
     }
 
-    // Tabela de ingredientes
+    // Tabela: quatro colunas com margens independentes e linhas adaptativas.
     draw_set_color(cor_ouro);
-    draw_text(150, 264, "INGREDIENTE");
-    draw_set_halign(fa_right);
-    draw_text(340, 264, "KCAL");
-    draw_set_halign(fa_left);
-    draw_text(355, 264, "NUTRIENTES");
-    draw_text(685, 264, "BENEFICIOS");
+    ficha_celula(150, 262, 154, 22, "INGREDIENTE", 0.9, false);
+    ficha_celula(315, 262, 58, 22, "KCAL", 0.9, false);
+    ficha_celula(385, 262, 313, 22, "NUTRIENTES", 0.9, false);
+    ficha_celula(710, 262, 415, 22, "BENEFICIOS", 0.9, false);
     draw_line(150, 284, ficha_direita - 20, 284);
-    for (var fi = 0; fi < array_length(ficha_itens); fi++) {
+    var ficha_n = array_length(ficha_itens);
+    var ficha_linha_h = min(46, 210 / max(1, ficha_n));
+    for (var fi = 0; fi < ficha_n; fi++) {
         var it_f = ficha_itens[fi];
-        var ry = 289 + fi * 26;
+        var ry = 288 + fi * ficha_linha_h;
         if (fi mod 2 == 0) {
             draw_set_alpha(0.25);
             draw_set_color(cor_escuro);
-            draw_rectangle(146, ry - 2, ficha_direita - 16, ry + 22, false);
+            draw_rectangle(146, ry, ficha_direita - 16, ry + ficha_linha_h, false);
             draw_set_alpha(1);
         }
         draw_set_color(c_white);
-        draw_text(150, ry, it_f.nome);
-        draw_set_halign(fa_right);
+        ficha_celula(150, ry + 2, 154, ficha_linha_h - 4, it_f.nome, 0.88, true);
         draw_set_color(make_color_rgb(137, 230, 155));
-        draw_text(340, ry, string(it_f.kcal));
-        draw_set_halign(fa_left);
+        ficha_celula(315, ry + 2, 58, ficha_linha_h - 4, string(it_f.kcal), 0.88, false);
         draw_set_color(make_color_rgb(220, 230, 215));
-        draw_text(355, ry, it_f.nutrientes);
+        ficha_celula(385, ry + 2, 313, ficha_linha_h - 4, it_f.nutrientes, 0.88, true);
         draw_set_color(c_white);
-        draw_text(685, ry, it_f.beneficio);
+        ficha_celula(710, ry + 2, 415, ficha_linha_h - 4, it_f.beneficio, 0.88, true);
     }
 
-    // Beneficios de cada grupo presente
+    // Beneficios dos grupos, em duas colunas sem sobreposicao.
     draw_set_color(cor_ouro);
-    draw_text(150, 502, "O QUE ESTE PRATO OFERECE:");
+    ficha_celula(150, 500, 975, 20, "O QUE ESTE PRATO OFERECE:", 0.95, false);
     var lin_g = 0;
     for (var bg = 0; bg < array_length(beneficios_grupos); bg++) {
         if (!array_contains(ficha_grupos, beneficios_grupos[bg].grupo)) continue;
-        var col_g = (lin_g < 4) ? 0 : 1;
-        var row_g = (lin_g < 4) ? lin_g : lin_g - 4;
+        var col_g = lin_g div 4;
+        var row_g = lin_g mod 4;
         draw_set_color(c_white);
-        draw_text(150 + col_g * 500, 524 + row_g * 21, beneficios_grupos[bg].texto);
+        ficha_celula(150 + col_g * 495, 522 + row_g * 20, 480, 19, beneficios_grupos[bg].texto, 0.85, false);
         lin_g++;
     }
 
-    // Veredito e instrucao para continuar
+    // Dica e comando possuem areas independentes.
     draw_set_color(cor_ouro);
-    draw_text(150, 610, ficha_veredito);
-    draw_set_halign(fa_right);
+    ficha_celula(150, 602, 675, 26, ficha_veredito, 0.85, true);
     draw_set_color(c_white);
-    draw_text(ficha_direita - 20, 610, jogo_concluido ? "ENTER / E: ver final" : "ENTER / E: continuar");
+    ficha_celula(840, 602, 285, 26, jogo_concluido ? "ENTER / E: ver final" : "ENTER / E: continuar", 0.9, false);
     draw_set_halign(fa_left);
     draw_set_font(fonte_ficha_anterior);
 }

@@ -287,6 +287,7 @@ indice_ingrediente_pendente = -1;
 pergunta_bloqueio = 0;
 mensagem_missao = "Fale com o Chef para iniciar a missao.";
 perguntas_usadas = [];
+perguntas_ultimas = []; // ultimo indice sorteado por estacao e nivel
 frigorifico_verificado = false;
 pia_concluida = false;
 fogao_concluido = false;
@@ -537,8 +538,31 @@ sortear_pergunta = function(_nivel, _setor) {
         }
     }
     if (array_length(disponiveis) == 0) return undefined;
+    // Evita repetir a ultima pergunta quando um novo ciclo comeca.
+    var _chave = string(_setor) + ":" + _nivel;
+    var _ultimo = -1;
+    var _pos = -1;
+    for (var u = 0; u < array_length(perguntas_ultimas); u++) {
+        if (perguntas_ultimas[u].chave == _chave) {
+            _pos = u;
+            _ultimo = perguntas_ultimas[u].indice;
+            break;
+        }
+    }
+    if (array_length(disponiveis) > 1) {
+        for (var v = 0; v < array_length(disponiveis); v++) {
+            if (disponiveis[v] == _ultimo) {
+                array_delete(disponiveis, v, 1);
+                break;
+            }
+        }
+    }
     var escolhido = disponiveis[irandom(array_length(disponiveis) - 1)];
+    var _registro = {chave: _chave, indice: escolhido};
+    if (_pos < 0) array_push(perguntas_ultimas, _registro);
+    else perguntas_ultimas[_pos] = _registro;
     array_push(perguntas_usadas, escolhido);
+    salvar_economia(); // preserva o historico mesmo ao fechar o jogo
     return banco_perguntas[escolhido];
 };
 
@@ -757,7 +781,9 @@ zonas_proteina_fim = [90, 89, 88, 87];
 velocidades_laticinios = [0.65, 0.85, 1.0, 1.1];
 zonas_laticinios_inicio = [75, 76, 77, 78];
 zonas_laticinios_fim = [85, 83, 82, 82];
-metas_bebidas = [10, 14, 18, 22];
+metas_bebidas = [8, 10, 12, 14];
+periodos_bebidas = [1.40, 1.20, 1.05, 0.90];
+janelas_bebidas = [36, 30, 26, 22];
 metas_montagem = [4, 5, 6, 7];
 
 // CORTE
@@ -849,7 +875,7 @@ mini_registrar_erro = function(_mensagem) {
         fruta_aguardando_soltar = true;
     }
     if (leite_ativo) leite_nivel = 0;
-    if (bebida_ativo) { bebida_progresso = 0; bebida_ultima_tecla = 0; }
+    if (bebida_ativo) { bebida_progresso = 0; bebida_nova_batida(); }
     if (montagem_ativa) {
         montagem_posicao = 0; montagem_erros = 0; montagem_fase = 0;
         montagem_cronometro = montagem_tempo_memoria;
@@ -877,8 +903,19 @@ leite_nivel = 0;
 leite_velocidade = 0.65;
 bebida_ativo = false;
 bebida_progresso = 0;
-bebida_ultima_tecla = 0;
-bebida_meta = 10;
+bebida_meta = 8;
+bebida_alvo = 1;
+bebida_fase = 0;
+bebida_periodo = 1.4;
+bebida_janela = 36;
+bebida_zona_ini = 40;
+bebida_zona_fim = 76;
+bebida_nova_batida = function() {
+    bebida_fase = 0;
+    bebida_alvo = irandom_range(1, 2);
+    bebida_zona_ini = irandom_range(32, 64 - bebida_janela div 2);
+    bebida_zona_fim = bebida_zona_ini + bebida_janela;
+};
 leite_zona_inicio = 75;
 leite_zona_fim = 85;
 
@@ -899,6 +936,8 @@ iniciar_minigame_setor = function(_setor, _posicao) {
     leite_zona_inicio = zonas_laticinios_inicio[nivel_atual];
     leite_zona_fim = zonas_laticinios_fim[nivel_atual];
     bebida_meta = metas_bebidas[nivel_atual];
+    bebida_periodo = periodos_bebidas[nivel_atual];
+    bebida_janela = janelas_bebidas[nivel_atual];
     mini_erros = 0; frango_fora_frames = 0; frango_iniciou_aquecimento = false;
     minigame_ativo = true;
     preparo_ativo = true; // bloqueia movimento durante o desafio
@@ -948,8 +987,8 @@ iniciar_minigame_setor = function(_setor, _posicao) {
         case 5: // Bebidas: mistura
             bebida_ativo = true;
             bebida_progresso = 0;
-            bebida_ultima_tecla = 0;
-            mensagem_preparo = "BEBIDAS: alterne A e D ate " + string(bebida_meta) + " pontos!";
+            bebida_nova_batida();
+            mensagem_preparo = "Acerte a tecla indicada quando o marcador estiver na zona verde!";
             break;
     }
 };
@@ -1004,7 +1043,8 @@ iniciar_montagem = function() {
 // CRONOMETRO GLOBAL DAS MISSOES (segundos)
 // =============================================
 // A missão média extra tem 4:00; o desafio final retorna a 5:00.
-limites_tempo_missoes = [300, 285, 270, 255, 240, 225, 240, 210, 195, 300];
+// Missoes dificeis: 60 segundos extras; desafio final permanece em 5:00.
+limites_tempo_missoes = [300, 285, 270, 255, 240, 225, 240, 270, 255, 300];
 tempo_restante_missao = 0;
 tempo_total_missao = 0;
 tempo_missao_rodando = false;
@@ -1081,10 +1121,7 @@ reprovar_desafio_final = function() {
     treino_pos = 0;
     indice_missao = treino_indices[treino_pos];
 
-    // Mentor, musica e cores acompanham o novo cargo.
-    chef_sprite = chef_sprite_do_estado(chef_estado);
-    chef_frame = 0;
-    tocar_musica_do_mentor();
+    // A reprovacao altera o cargo, mas preserva o mentor ate concluir uma missao.
 
     // Mensagem da Chefe Sofia (ultimo mentor da lista).
     var _sofia = chefs_por_nivel[array_length(chefs_por_nivel) - 1];
@@ -1191,8 +1228,10 @@ itens_loja = [
       spr: { baixo: spr_acessorio_gorro_natal_baixo, cima: spr_acessorio_gorro_natal_cima, direita: spr_acessorio_gorro_natal_direita, esquerda: spr_acessorio_gorro_natal_esquerda } },
     { id: "fone_ouvido", nome: "Fone de ouvido", cat: "chapeu", preco: 120,
       spr: { baixo: spr_acessorio_fone_ouvido_baixo, cima: spr_acessorio_fone_ouvido_cima, direita: spr_acessorio_fone_ouvido_direita, esquerda: spr_acessorio_fone_ouvido_esquerda } },
-    { id: "mascara_preta", nome: "Mascara Preta", cat: "oculos", preco: 90,
-      spr: { baixo: spr_acessorio_mascara_preta_baixo, cima: spr_acessorio_mascara_preta_cima, direita: spr_acessorio_mascara_preta_direita, esquerda: spr_acessorio_mascara_preta_esquerda } },
+    { id: "oculos_redondos", nome: "Oculos Redondos", cat: "oculos", preco: 90,
+      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
+    { id: "oculos_retangulares", nome: "Oculos Retangulares", cat: "oculos", preco: 120,
+      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
     { id: "tenis_colorido", nome: "Tenis Colorido", cat: "acessorio", preco: 150,
       spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } }
 ];
@@ -1211,6 +1250,9 @@ economia_estado_inicial = function() {
         xp: 0,
         moedas: 0,
         missao: 0,
+        mentor_nivel: -1,
+        perguntas_usadas: [],
+        perguntas_ultimas: [],
         final_reprovado: false,
         final_nivel_exigido: 0,
         comprados: ["padrao"],
@@ -1228,6 +1270,24 @@ carregar_economia = function() {
         file_text_close(_f);
         var _d = json_parse(_txt);
         if (is_struct(_d)) {
+            if (variable_struct_exists(_d, "perguntas_usadas") && is_array(_d.perguntas_usadas)) {
+                for (var h = 0; h < array_length(_d.perguntas_usadas); h++) {
+                    var _idx = _d.perguntas_usadas[h];
+                    if (is_real(_idx) && _idx == floor(_idx) && _idx >= 0 && _idx < array_length(banco_perguntas) && !array_contains(_s.perguntas_usadas, _idx)) array_push(_s.perguntas_usadas, _idx);
+                }
+            }
+            if (variable_struct_exists(_d, "perguntas_ultimas") && is_array(_d.perguntas_ultimas)) {
+                for (var h2 = 0; h2 < array_length(_d.perguntas_ultimas); h2++) {
+                    var _reg = _d.perguntas_ultimas[h2];
+                    if (!is_struct(_reg)) continue;
+                    if (!variable_struct_exists(_reg, "chave") || !variable_struct_exists(_reg, "indice")) continue;
+                    if (!is_string(_reg.chave) || !is_real(_reg.indice)) continue;
+                    if (_reg.indice != floor(_reg.indice) || _reg.indice < 0 || _reg.indice >= array_length(banco_perguntas)) continue;
+                    var _q = banco_perguntas[_reg.indice];
+                    if (_reg.chave == string(_q.estacao) + ":" + _q.nivel) array_push(_s.perguntas_ultimas, _reg);
+                }
+            }
+            if (variable_struct_exists(_d, "mentor_nivel") && is_real(_d.mentor_nivel)) _s.mentor_nivel = _d.mentor_nivel;
             if (variable_struct_exists(_d, "xp") && is_real(_d.xp)) _s.xp = _d.xp;
             if (variable_struct_exists(_d, "moedas") && is_real(_d.moedas)) _s.moedas = _d.moedas;
             if (variable_struct_exists(_d, "missao") && is_real(_d.missao)) _s.missao = _d.missao;
@@ -1256,6 +1316,11 @@ carregar_economia = function() {
         // arquivo corrompido: comeca do zero
         _s = economia_estado_inicial();
     }
+    // Migra a mascara antiga para o primeiro modelo, preservando compras e equipamento.
+    for (var mi = 0; mi < array_length(_s.comprados); mi++) {
+        if (_s.comprados[mi] == "mascara_preta") _s.comprados[mi] = "oculos_redondos";
+    }
+    if (_s.equipado.oculos == "mascara_preta") _s.equipado.oculos = "oculos_redondos";
     // Saves antigos podiam ter varios acessorios: mantem apenas o primeiro.
     var _achou_acess = false;
     var _cats_a = ["chapeu", "oculos", "acessorio"];
@@ -1272,6 +1337,9 @@ salvar_economia = function() {
         xp: persistir_xp ? xp : 0,
         moedas: global.save.moedas,
         missao: indice_missao,
+        mentor_nivel: persistir_xp ? mentor_nivel : 0,
+        perguntas_usadas: perguntas_usadas,
+        perguntas_ultimas: perguntas_ultimas,
         final_reprovado: final_reprovado,
         final_nivel_exigido: final_nivel_exigido,
         versao_campanha: 2,
@@ -1306,19 +1374,27 @@ xp_faixa = function() {
 };
 
 ganhar_xp = function(_qtd) {
-    var _antes = nivel_cargo(xp);
     xp += _qtd;
     atualizar_cargo();
-    if (nivel_cargo(xp) > _antes) {
-        // troca imediata para o mentor do novo nivel
-        chef_sprite = chef_sprite_do_estado(chef_estado);
-        chef_frame = 0;
-        tocar_musica_do_mentor();
+    salvar_economia();
+};
+
+// A promocao do mentor ocorre somente apos a conclusao da receita.
+atualizar_mentor_apos_missao = function() {
+    if (missao_ativa || !missao_concluida) return;
+    var _novo = nivel_cargo(xp);
+    if (_novo == mentor_nivel) return;
+    var _antes = mentor_nivel;
+    mentor_nivel = _novo;
+    chef_sprite = chef_sprite_do_estado(chef_estado);
+    chef_frame = 0;
+    chef_tempo = 0;
+    tocar_musica_do_mentor();
+    if (_novo > _antes) {
         aviso_cargo = "NOVO CARGO: " + cargo + "!   Mentor: " + chef_atual().nome;
         aviso_cargo_tempo = room_speed * 4;
         tocar_som(snd_cargo, 1);
     }
-    salvar_economia();
 };
 
 // ---------- MOEDAS ----------
@@ -1433,6 +1509,37 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
     var _it = item_buscar(_id);
     if (_it == undefined) return;
     draw_sprite_ext(variable_struct_get(_it.spr, _dir), _frame, _x, _y, _esc, _esc, 0, c_white, 1);
+    // Oculos desenhados sobre o rosto do sprite base, sem a antiga mascara.
+    // Na vista traseira as lentes ficam ocultas.
+    if ((_id == "oculos_redondos" || _id == "oculos_retangulares") && _dir != "cima") {
+        var _cor_ant = draw_get_color();
+        var _alpha_ant = draw_get_alpha();
+        var _redondo = (_id == "oculos_redondos");
+        var _cy = _y - 37 * _esc;
+        var _r = 4 * _esc;
+        var _cx1 = _x - 6 * _esc;
+        var _cx2 = _x + 6 * _esc;
+        if (_dir == "direita") { _cx1 = _x + 8 * _esc; _cx2 = _cx1; }
+        if (_dir == "esquerda") { _cx1 = _x - 8 * _esc; _cx2 = _cx1; }
+        draw_set_alpha(0.30);
+        draw_set_color(make_color_rgb(165, 217, 232));
+        for (var gi = 0; gi < ((_dir == "baixo") ? 2 : 1); gi++) {
+            var _cx = (gi == 0) ? _cx1 : _cx2;
+            if (_redondo) draw_circle(_cx, _cy, _r, false);
+            else draw_rectangle(_cx - _r, _cy - 3 * _esc, _cx + _r, _cy + 3 * _esc, false);
+        }
+        draw_set_alpha(1);
+        draw_set_color(_redondo ? make_color_rgb(38, 29, 24) : make_color_rgb(35, 61, 88));
+        for (var gi = 0; gi < ((_dir == "baixo") ? 2 : 1); gi++) {
+            var _cx = (gi == 0) ? _cx1 : _cx2;
+            if (_redondo) draw_circle(_cx, _cy, _r, true);
+            else draw_rectangle(_cx - _r, _cy - 3 * _esc, _cx + _r, _cy + 3 * _esc, true);
+        }
+        if (_dir == "baixo") draw_line_width(_cx1 + _r, _cy, _cx2 - _r, _cy, max(1, _esc));
+        else draw_line_width(_cx1, _cy, _x, _cy - _esc, max(1, _esc));
+        draw_set_color(_cor_ant);
+        draw_set_alpha(_alpha_ant);
+    }
 };
 
 // ---------- LOJA: ABRIR E NAVEGAR (chamada todo frame no Step) ----------
@@ -1485,7 +1592,11 @@ economia_step = function() {
 
 // ---------- INICIALIZACAO ----------
 global.save = carregar_economia();
+perguntas_usadas = global.save.perguntas_usadas;
+perguntas_ultimas = global.save.perguntas_ultimas;
 xp = persistir_xp ? global.save.xp : 0;
+// Saves antigos usam o nivel atual; novos saves preservam o mentor confirmado.
+mentor_nivel = persistir_xp && global.save.mentor_nivel >= 0 ? clamp(floor(global.save.mentor_nivel), 0, array_length(cargos_xp) - 1) : nivel_cargo(xp);
 atualizar_cargo();
 // Retoma da missao salva. Se o jogador ja tinha terminado todas, comeca um novo ciclo (XP, moedas e itens ficam).
 indice_missao = global.save.missao;
@@ -1494,7 +1605,7 @@ if (indice_missao < 0 || indice_missao >= array_length(missoes)) indice_missao =
 final_reprovado = global.save.final_reprovado;
 final_nivel_exigido = global.save.final_nivel_exigido;
 if (final_reprovado) {
-    if (nivel_cargo(xp) >= final_nivel_exigido) { indice_missao = final_indice; final_reprovado = false; }
+    if (mentor_nivel >= final_nivel_exigido && nivel_cargo(xp) >= final_nivel_exigido) { indice_missao = final_indice; final_reprovado = false; }
     else {
         treino_pos = 0;
         for (var i_tr = 0; i_tr < array_length(treino_indices); i_tr++) if (treino_indices[i_tr] == indice_missao) treino_pos = i_tr;
@@ -1516,7 +1627,7 @@ chefs_por_nivel = [
 ];
 
 chef_atual = function() {
-    return chefs_por_nivel[min(nivel_cargo(xp), array_length(chefs_por_nivel) - 1)];
+    return chefs_por_nivel[min(mentor_nivel, array_length(chefs_por_nivel) - 1)];
 };
 
 // Estados da animacao: 0 normal, 1 pensando, 2 orientando, 3 bracos cruzados
@@ -1569,7 +1680,7 @@ temas_cozinha = [
     { fundo: make_color_rgb(228, 238, 222), piso: make_color_rgb(176, 202, 170), junta: make_color_rgb(138, 166, 134), madeira: make_color_rgb(76, 62, 46) },
     { fundo: make_color_rgb(228, 231, 242), piso: make_color_rgb(168, 178, 202), junta: make_color_rgb(128, 139, 168), madeira: make_color_rgb(62, 48, 78) }
 ];
-tema_atual = temas_cozinha[min(nivel_cargo(xp), array_length(temas_cozinha) - 1)];
+tema_atual = temas_cozinha[min(mentor_nivel, array_length(temas_cozinha) - 1)];
 tema_cor_fundo   = tema_atual.fundo;
 tema_cor_piso    = tema_atual.piso;
 tema_cor_junta   = tema_atual.junta;
@@ -1692,7 +1803,7 @@ bonus_rapidez_atual = function(_m) {
 // 3 SOFIA: elegante (lustres, detalhes dourados, tapete real)
 // Tudo e so visual: nao tem colisao. Troca com fade ao subir de nivel.
 // =====================================================================
-decor_nivel = min(nivel_cargo(xp), 3);
+decor_nivel = min(mentor_nivel, 3);
 decor_alpha = 1;
 
 desenhar_decoracao = function(_nivel, _a) {
