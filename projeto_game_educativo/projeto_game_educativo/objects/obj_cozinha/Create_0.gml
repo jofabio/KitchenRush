@@ -1228,8 +1228,10 @@ itens_loja = [
       spr: { baixo: spr_acessorio_gorro_natal_baixo, cima: spr_acessorio_gorro_natal_cima, direita: spr_acessorio_gorro_natal_direita, esquerda: spr_acessorio_gorro_natal_esquerda } },
     { id: "fone_ouvido", nome: "Fone de ouvido", cat: "chapeu", preco: 120,
       spr: { baixo: spr_acessorio_fone_ouvido_baixo, cima: spr_acessorio_fone_ouvido_cima, direita: spr_acessorio_fone_ouvido_direita, esquerda: spr_acessorio_fone_ouvido_esquerda } },
-    { id: "mascara_preta", nome: "Mascara Preta", cat: "oculos", preco: 90,
-      spr: { baixo: spr_acessorio_mascara_preta_baixo, cima: spr_acessorio_mascara_preta_cima, direita: spr_acessorio_mascara_preta_direita, esquerda: spr_acessorio_mascara_preta_esquerda } },
+    { id: "oculos_redondos", nome: "Oculos Redondos", cat: "oculos", preco: 90,
+      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
+    { id: "oculos_retangulares", nome: "Oculos Retangulares", cat: "oculos", preco: 120,
+      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
     { id: "tenis_colorido", nome: "Tenis Colorido", cat: "acessorio", preco: 150,
       spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } }
 ];
@@ -1314,6 +1316,11 @@ carregar_economia = function() {
         // arquivo corrompido: comeca do zero
         _s = economia_estado_inicial();
     }
+    // Migra a mascara antiga para o primeiro modelo, preservando compras e equipamento.
+    for (var mi = 0; mi < array_length(_s.comprados); mi++) {
+        if (_s.comprados[mi] == "mascara_preta") _s.comprados[mi] = "oculos_redondos";
+    }
+    if (_s.equipado.oculos == "mascara_preta") _s.equipado.oculos = "oculos_redondos";
     // Saves antigos podiam ter varios acessorios: mantem apenas o primeiro.
     var _achou_acess = false;
     var _cats_a = ["chapeu", "oculos", "acessorio"];
@@ -1502,6 +1509,37 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
     var _it = item_buscar(_id);
     if (_it == undefined) return;
     draw_sprite_ext(variable_struct_get(_it.spr, _dir), _frame, _x, _y, _esc, _esc, 0, c_white, 1);
+    // Oculos desenhados sobre o rosto do sprite base, sem a antiga mascara.
+    // Na vista traseira as lentes ficam ocultas.
+    if ((_id == "oculos_redondos" || _id == "oculos_retangulares") && _dir != "cima") {
+        var _cor_ant = draw_get_color();
+        var _alpha_ant = draw_get_alpha();
+        var _redondo = (_id == "oculos_redondos");
+        var _cy = _y - 37 * _esc;
+        var _r = 4 * _esc;
+        var _cx1 = _x - 6 * _esc;
+        var _cx2 = _x + 6 * _esc;
+        if (_dir == "direita") { _cx1 = _x + 8 * _esc; _cx2 = _cx1; }
+        if (_dir == "esquerda") { _cx1 = _x - 8 * _esc; _cx2 = _cx1; }
+        draw_set_alpha(0.30);
+        draw_set_color(make_color_rgb(165, 217, 232));
+        for (var gi = 0; gi < ((_dir == "baixo") ? 2 : 1); gi++) {
+            var _cx = (gi == 0) ? _cx1 : _cx2;
+            if (_redondo) draw_circle(_cx, _cy, _r, false);
+            else draw_rectangle(_cx - _r, _cy - 3 * _esc, _cx + _r, _cy + 3 * _esc, false);
+        }
+        draw_set_alpha(1);
+        draw_set_color(_redondo ? make_color_rgb(38, 29, 24) : make_color_rgb(35, 61, 88));
+        for (var gi = 0; gi < ((_dir == "baixo") ? 2 : 1); gi++) {
+            var _cx = (gi == 0) ? _cx1 : _cx2;
+            if (_redondo) draw_circle(_cx, _cy, _r, true);
+            else draw_rectangle(_cx - _r, _cy - 3 * _esc, _cx + _r, _cy + 3 * _esc, true);
+        }
+        if (_dir == "baixo") draw_line_width(_cx1 + _r, _cy, _cx2 - _r, _cy, max(1, _esc));
+        else draw_line_width(_cx1, _cy, _x, _cy - _esc, max(1, _esc));
+        draw_set_color(_cor_ant);
+        draw_set_alpha(_alpha_ant);
+    }
 };
 
 // ---------- LOJA: ABRIR E NAVEGAR (chamada todo frame no Step) ----------
