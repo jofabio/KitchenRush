@@ -96,7 +96,7 @@ Na loja (L), use esquerda/direita ou A/D para categorias, cima/baixo ou W/S para
 | Categoria | Opções (preço em moedas) |
 |---|---|
 | Roupas | Padrão (0), Cozinheiro (100), Urbano (150), Oriental (200), Acadêmico (250), Lendário (400) |
-| Chapéus | Gorro de Natal (120), Fone de ouvido (120) |
+| Chapéus | Gorro de Natal (120), Fone de ouvido (120), Boné azul (140), Cartola preta (200) |
 | Óculos | Redondos (90), Retangulares (120) |
 | Acessórios | Tênis colorido (150), Tênis esportivo (180) |
 
