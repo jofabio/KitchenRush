@@ -50,7 +50,7 @@ git checkout main
 git pull origin main
 ```
 
-O projeto ativo fica em `projeto_game_educativo/projeto_game_educativo/`. A pasta `Kitchen Rush/` contém outro projeto; os ZIPs na raiz não são necessários para abrir o projeto ativo. Não misture os recursos dos dois projetos.
+O projeto ativo fica em `projeto_game_educativo/projeto_game_educativo/`. O projeto antigo e os ZIPs redundantes foram retirados da versão atual; permanecem recuperáveis na [branch de backup anterior à limpeza](https://github.com/jofabio/KitchenRush/tree/backup/antes-limpeza).
 
 ## Controles
 

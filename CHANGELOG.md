@@ -4,6 +4,11 @@
 
 As entradas descrevem mudanças de código e documentação. Integração Git não equivale à validação de uma build publicada.
 
+## Organização do repositório
+
+- Remoção do projeto alternativo e de três arquivos ZIP redundantes da raiz, preservados na branch backup/antes-limpeza.
+- Projeto ativo e seus recursos mantidos integralmente.
+
 ## Documentação
 
 - README em português com apresentação, execução e controles.

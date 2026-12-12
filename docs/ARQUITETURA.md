@@ -31,8 +31,6 @@ KitchenRush/
 ├── docs/
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
-├── Kitchen Rush/                 # outro projeto presente no repo
-├── arquivos ZIP na raiz          # cópias empacotadas
 └── projeto_game_educativo/
     └── projeto_game_educativo/
         ├── projeto_game_educativo.yyp
@@ -147,4 +145,4 @@ Cadastrar ID estável, nome, categoria, preço e recursos para as quatro direç�
 
 ## Limitações técnicas
 
-A cozinha concentra muitas responsabilidades em um objeto; futuras refatorações podem separar conteúdo, regras e renderização em scripts menores. A compatibilidade de runtime, exportação, posicionamento dos óculos, ajustes de interface e equilíbrio de dificuldade devem ser confirmados no GameMaker. Os arquivos ZIP e o projeto alternativo não devem ser utilizados como fonte da versão corrente sem verificar sua procedência.
+A cozinha concentra muitas responsabilidades em um objeto; futuras refatorações podem separar conteúdo, regras e renderização em scripts menores. A compatibilidade de runtime, exportação, posicionamento dos óculos, ajustes de interface e equilíbrio de dificuldade devem ser confirmados no GameMaker. O projeto alternativo e os arquivos ZIP antigos foram removidos da árvore atual; podem ser recuperados na branch backup/antes-limpeza.
