@@ -1520,125 +1520,122 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
     if (_it == undefined) return;
     var _spr_item = variable_struct_get(_it.spr, _dir);
     draw_sprite_ext(_spr_item, _frame, _x, _y, _esc, _esc, 0, c_white, 1);
-    // Acessorios desenhados sobre o sprite base; a gravata nao aparece por tras.
-    if (_id == "gravata_borboleta" || _id == "relogio_pulso") {
-        var _acc_color = draw_get_color();
-        var _acc_alpha = draw_get_alpha();
-        draw_set_alpha(1);
-        if (_id == "gravata_borboleta" && _dir != "cima") {
-            var _tie_x = _x + ((_dir == "direita") ? 9 : ((_dir == "esquerda") ? -9 : 0)) * _esc;
-            var _tie_y = _y - 27 * _esc;
-            draw_set_color(make_color_rgb(95, 18, 35));
-            if (_dir != "direita") draw_triangle(_tie_x - 7 * _esc, _tie_y - 4 * _esc,
-                _tie_x, _tie_y, _tie_x - 7 * _esc, _tie_y + 4 * _esc, false);
-            if (_dir != "esquerda") draw_triangle(_tie_x + 7 * _esc, _tie_y - 4 * _esc,
-                _tie_x, _tie_y, _tie_x + 7 * _esc, _tie_y + 4 * _esc, false);
-            draw_set_color(make_color_rgb(198, 49, 65));
-            draw_rectangle(_tie_x - 2 * _esc, _tie_y - 2 * _esc,
-                _tie_x + 2 * _esc, _tie_y + 2 * _esc, false);
-        }
-        if (_id == "relogio_pulso") {
-            // Pulso visivel conforme a direcao; acompanha a oscilacao do passo.
-            var _wrist_x = _x + ((_dir == "esquerda") ? -10 : ((_dir == "direita") ? 7 : 13)) * _esc;
-            var _wrist_y = _y - (19 + ((_frame mod 2) == 0 ? 0 : 1)) * _esc;
-            draw_set_color(make_color_rgb(35, 39, 45));
-            draw_rectangle(_wrist_x - 3 * _esc, _wrist_y - 4 * _esc,
-                _wrist_x + 3 * _esc, _wrist_y + 4 * _esc, false);
-            draw_set_color(make_color_rgb(220, 185, 94));
-            draw_circle(_wrist_x, _wrist_y, 3.5 * _esc, false);
-            draw_set_color(make_color_rgb(32, 52, 69));
-            draw_circle(_wrist_x, _wrist_y, 2.5 * _esc, false);
-            draw_set_color(c_white);
-            draw_line(_wrist_x, _wrist_y, _wrist_x, _wrist_y - 1.5 * _esc);
-            draw_line(_wrist_x, _wrist_y, _wrist_x + 1.5 * _esc, _wrist_y);
-        }
-        draw_set_color(_acc_color);
-        draw_set_alpha(_acc_alpha);
-    }
-    // Chapeus adicionais: desenho sobre o sprite base, com aba por direcao.
-    if (_id == "bone_azul" || _id == "cartola_preta") {
-        var _hat_color = draw_get_color();
-        var _hat_alpha = draw_get_alpha();
-        var _hat_y = _y - 49 * _esc;
-        draw_set_alpha(1);
-        if (_id == "bone_azul") {
-            draw_set_color(make_color_rgb(24, 47, 85));
-            draw_roundrect(_x - 14 * _esc, _hat_y - 10 * _esc,
-                _x + 14 * _esc, _hat_y + 4 * _esc, false);
-            draw_set_color(make_color_rgb(55, 116, 195));
-            draw_roundrect(_x - 12 * _esc, _hat_y - 8 * _esc,
-                _x + 12 * _esc, _hat_y + 2 * _esc, false);
-            draw_set_color(make_color_rgb(24, 47, 85));
-            var _aba_x = (_dir == "direita") ? 7 : ((_dir == "esquerda") ? -7 : 0);
-            if (_dir != "cima") {
-                draw_ellipse(_x + (_aba_x - 12) * _esc, _hat_y,
-                    _x + (_aba_x + 12) * _esc, _hat_y + 6 * _esc, false);
-                draw_set_color(make_color_rgb(73, 141, 218));
-                draw_line_width(_x + (_aba_x - 8) * _esc, _hat_y + 2 * _esc,
-                    _x + (_aba_x + 8) * _esc, _hat_y + 2 * _esc, max(1, _esc));
-            } else {
-                draw_set_color(make_color_rgb(110, 157, 210));
-                draw_rectangle(_x - 4 * _esc, _hat_y, _x + 4 * _esc, _hat_y + 2 * _esc, false);
+    // Pixel art em grade nativa 64x64: contorno, sombra, cor e luz.
+    // Coordenadas relativas ao sprite, escaladas junto com a animacao.
+    var _px_color = draw_get_color();
+    var _px_alpha = draw_get_alpha();
+    draw_set_alpha(1);
+    var _px_left = _x - sprite_get_xoffset(_spr_item) * _esc;
+    var _px_top = _y - sprite_get_yoffset(_spr_item) * _esc;
+    var _px_draw = function(_rows, _pal, _ox, _oy, _left, _top, _scale, _flip) {
+        for (var py = 0; py < array_length(_rows); py++) {
+            var _row = _rows[py];
+            for (var px = 0; px < string_length(_row); px++) {
+                var _ch = string_char_at(_row, _flip ? string_length(_row) - px : px + 1);
+                if (_ch == ".") continue;
+                var _idx = real(_ch);
+                draw_set_color(_pal[_idx]);
+                var _xx = _left + (_ox + px) * _scale;
+                var _yy = _top + (_oy + py) * _scale;
+                draw_rectangle(_xx, _yy, _xx + _scale, _yy + _scale, false);
             }
-        } else {
-            draw_set_color(make_color_rgb(18, 19, 25));
-            draw_rectangle(_x - 11 * _esc, _hat_y - 19 * _esc,
-                _x + 11 * _esc, _hat_y + 1 * _esc, false);
-            draw_set_color(make_color_rgb(58, 59, 70));
-            draw_rectangle(_x - 9 * _esc, _hat_y - 17 * _esc,
-                _x - 6 * _esc, _hat_y - 5 * _esc, false);
-            draw_set_color(make_color_rgb(155, 45, 58));
-            draw_rectangle(_x - 11 * _esc, _hat_y - 5 * _esc,
-                _x + 11 * _esc, _hat_y, false);
-            draw_set_color(make_color_rgb(18, 19, 25));
-            draw_ellipse(_x - 17 * _esc, _hat_y - 1 * _esc,
-                _x + 17 * _esc, _hat_y + 5 * _esc, false);
         }
-        draw_set_color(_hat_color);
-        draw_set_alpha(_hat_alpha);
+    };
+    var _side = _dir == "direita" || _dir == "esquerda";
+    var _flip = _dir == "esquerda";
+    if (_id == "bone_azul") {
+        var _pal = [make_color_rgb(21,30,47),make_color_rgb(36,57,91),make_color_rgb(49,84,132),make_color_rgb(65,114,175),make_color_rgb(91,145,196),make_color_rgb(128,169,208)];
+        var _rows = [
+            ".........0000000.........",
+            "......0002222222000......",
+            "....00233333333332200....",
+            "...023334444433333320...",
+            "..02334444444333333220..",
+            ".0233444554433333333220.",
+            ".0233444444333333333220.",
+            "023334444433333333332220",
+            "023333333333333333332220",
+            "012233333333333333322210",
+            ".0112222222222222222110.",
+            "..00011111111111110000..",
+            ".....00000000000000....."
+        ];
+        if (_dir == "cima") {
+            _rows[11] = "..0001111444411110000..";
+        }
+        if (_side) {
+            _rows[10] = ".01122222222222222221100000";
+            _rows[11] = "..0001111111111111122222110";
+            _rows[12] = ".....000000000000000000000.";
+        }
+        _px_draw(_rows,_pal,20,5,_px_left,_px_top,_esc,_flip);
     }
-    // Tenis esportivo: recolore apenas a faixa inferior do sprite original,
-    // preservando os pixels transparentes e os quadros de caminhada.
+    if (_id == "cartola_preta") {
+        var _pal = [make_color_rgb(20,17,23),make_color_rgb(36,32,42),make_color_rgb(50,46,58),make_color_rgb(72,68,81),make_color_rgb(120,42,54),make_color_rgb(178,67,77)];
+        var _rows = [
+            ".....000000000000000.....",
+            "....01333333333333210....",
+            "....01333322222222210....",
+            ".....133322222222210.....",
+            ".....133322222222210.....",
+            ".....133322222222210.....",
+            ".....133322222222210.....",
+            ".....133322222222210.....",
+            ".....133322222222210.....",
+            ".....133322222222210.....",
+            ".....145555444444410.....",
+            ".....144444444444410.....",
+            "...000111111111111000....",
+            ".0012222222222222222100..",
+            "012333333333333333332210.",
+            ".0011111111111111111100..",
+            "...000000000000000000...."
+        ];
+        _px_draw(_rows,_pal,20,0,_px_left,_px_top,_esc,_flip);
+    }
+    if ((_id == "oculos_redondos" || _id == "oculos_retangulares") && _dir != "cima") {
+        var _pal = [make_color_rgb(35,26,29),make_color_rgb(66,55,49),make_color_rgb(105,144,158),make_color_rgb(183,215,220)];
+        var _rows = (_id == "oculos_redondos") ? [
+            ".000...000.",
+            "01..0.0..10",
+            "0...000...0",
+            "0...0.0...0",
+            ".000...000."
+        ] : [
+            "00000.00000",
+            "0...000...0",
+            "0...0.0...0",
+            "00000.00000"
+        ];
+        if (_side) {
+            _rows = ["..000..","00...0.","..0..0.","...00.."];
+        }
+        _px_draw(_rows,_pal,_side ? (_flip ? 24 : 33) : 27,23,_px_left,_px_top,_esc,_flip);
+    }
+    if (_id == "gravata_borboleta" && _dir != "cima") {
+        var _pal = [make_color_rgb(66,22,32),make_color_rgb(126,33,48),make_color_rgb(179,49,64),make_color_rgb(219,83,93)];
+        var _rows = ["00...00","023.320","0122210","011.110","00...00"];
+        if (_side) _rows = ["00.","023","012","00."];
+        _px_draw(_rows,_pal,_side ? (_flip ? 24 : 36) : 29,33,_px_left,_px_top,_esc,_flip);
+    }
+    if (_id == "relogio_pulso") {
+        var _pal = [make_color_rgb(39,31,29),make_color_rgb(98,75,43),make_color_rgb(192,153,81),make_color_rgb(233,202,130),make_color_rgb(50,69,79)];
+        var _rows = ["0110","2332","2442","2332","0110"];
+        var _wrist_x = _dir == "esquerda" ? 21 : (_dir == "direita" ? 34 : 41);
+        _px_draw(_rows,_pal,_wrist_x,42 + (_frame mod 2),_px_left,_px_top,_esc,false);
+    }
     if (_id == "tenis_esportivo") {
-        var _shoe_top = 51;
+        // Reaproveita textura e sombreado dos tenis originais.
+        var _shoe_top = 53;
         var _shoe_h = sprite_get_height(_spr_item) - _shoe_top;
         draw_sprite_part_ext(_spr_item, _frame, 0, _shoe_top,
             sprite_get_width(_spr_item), _shoe_h,
             _x - sprite_get_xoffset(_spr_item) * _esc,
             _y + (_shoe_top - sprite_get_yoffset(_spr_item)) * _esc,
-            _esc, _esc, make_color_rgb(105, 165, 235), 1);
+            _esc, _esc, make_color_rgb(145, 186, 245), 1);
     }
-    // Oculos desenhados sobre o rosto do sprite base, sem a antiga mascara.
-    // Na vista traseira as lentes ficam ocultas.
-    if ((_id == "oculos_redondos" || _id == "oculos_retangulares") && _dir != "cima") {
-        var _cor_ant = draw_get_color();
-        var _alpha_ant = draw_get_alpha();
-        var _redondo = (_id == "oculos_redondos");
-        var _cy = _y - 37 * _esc;
-        var _r = 4 * _esc;
-        var _cx1 = _x - 6 * _esc;
-        var _cx2 = _x + 6 * _esc;
-        if (_dir == "direita") { _cx1 = _x + 8 * _esc; _cx2 = _cx1; }
-        if (_dir == "esquerda") { _cx1 = _x - 8 * _esc; _cx2 = _cx1; }
-        draw_set_alpha(0.30);
-        draw_set_color(make_color_rgb(165, 217, 232));
-        for (var gi = 0; gi < ((_dir == "baixo") ? 2 : 1); gi++) {
-            var _cx = (gi == 0) ? _cx1 : _cx2;
-            if (_redondo) draw_circle(_cx, _cy, _r, false);
-            else draw_rectangle(_cx - _r, _cy - 3 * _esc, _cx + _r, _cy + 3 * _esc, false);
-        }
-        draw_set_alpha(1);
-        draw_set_color(_redondo ? make_color_rgb(38, 29, 24) : make_color_rgb(35, 61, 88));
-        for (var gi = 0; gi < ((_dir == "baixo") ? 2 : 1); gi++) {
-            var _cx = (gi == 0) ? _cx1 : _cx2;
-            if (_redondo) draw_circle(_cx, _cy, _r, true);
-            else draw_rectangle(_cx - _r, _cy - 3 * _esc, _cx + _r, _cy + 3 * _esc, true);
-        }
-        if (_dir == "baixo") draw_line_width(_cx1 + _r, _cy, _cx2 - _r, _cy, max(1, _esc));
-        else draw_line_width(_cx1, _cy, _x, _cy - _esc, max(1, _esc));
-        draw_set_color(_cor_ant);
-        draw_set_alpha(_alpha_ant);
-    }
+    draw_set_color(_px_color);
+    draw_set_alpha(_px_alpha);
 };
 
 // ---------- LOJA: ABRIR E NAVEGAR (chamada todo frame no Step) ----------
