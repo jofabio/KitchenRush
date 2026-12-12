@@ -592,8 +592,8 @@ if (corte_ativo || arroz_ativo || frango_ativo || fruta_ativo || leite_ativo || 
         titulo_mini = "LATICINIOS - MEDIDA CERTA";
         instrucao_mini = "Segure ESPACO; solte entre " + string(leite_zona_inicio) + "% e " + string(leite_zona_fim) + "%.";
     } else if (bebida_ativo) {
-        titulo_mini = "BEBIDAS - MISTURA EQUILIBRADA";
-        instrucao_mini = "Alterne A e D ate completar " + string(bebida_meta) + " pontos.";
+        titulo_mini = "BEBIDAS - MISTURA NO RITMO";
+        instrucao_mini = "Pressione a tecla indicada na zona verde." ;
     }
 
     draw_text_transformed(640, 246, titulo_mini, 1.34, 1.34, 0);
@@ -618,8 +618,8 @@ if (corte_ativo || arroz_ativo || frango_ativo || fruta_ativo || leite_ativo || 
         } else if (leite_ativo) {
             zona_ini = leite_zona_inicio; zona_fim = leite_zona_fim; valor = leite_nivel;
         } else {
-            zona_ini = 0; zona_fim = clamp(bebida_progresso * 100 / max(1, bebida_meta), 0, 100);
-            valor = zona_fim;
+            zona_ini = bebida_zona_ini; zona_fim = bebida_zona_fim;
+            valor = bebida_fase;
         }
         draw_set_color(cor_verde);
         draw_rectangle(bx + bw * zona_ini/100, by,
@@ -650,7 +650,14 @@ if (corte_ativo || arroz_ativo || frango_ativo || fruta_ativo || leite_ativo || 
     } else if (leite_ativo) {
         draw_text(640, 423, "Dosagem: " + string(floor(leite_nivel)) + "%  | Falhas: " + string(mini_erros) + "/" + string(limite_erros_minigame()));
     } else if (bebida_ativo) {
+        draw_set_color(cor_ouro);
+        draw_text_transformed(640, 323, bebida_alvo == 1 ? "[ A ]" : "[ D ]", 1.6, 1.6, 0);
+        draw_set_color(c_white);
         draw_text(640, 423, "Mistura: " + string(bebida_progresso) + "/" + string(bebida_meta) + " | Falhas: " + string(mini_erros) + "/" + string(limite_erros_minigame()));
+        draw_set_color(make_color_rgb(94, 101, 102));
+        draw_roundrect(390, 456, 890, 468, false);
+        draw_set_color(cor_verde);
+        if (bebida_progresso > 0) draw_roundrect(390, 456, 390 + 500 * bebida_progresso / max(1, bebida_meta), 468, false);
     }
     draw_set_color(cor_ouro);
     draw_text_ext(640, 495, mensagem_preparo, 18, 610);
