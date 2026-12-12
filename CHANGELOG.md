@@ -6,6 +6,8 @@ As entradas descrevem mudanças de código e documentação. Integração Git n�
 
 ## Personalização
 
+- Adicionados boné azul (140 moedas) e cartola preta (200 moedas), desenhados sobre o personagem base com suporte às direções de movimento. Validação visual pendente.
+
 - Adicionado tênis esportivo (180 moedas), variante azul do tênis colorido, com reaproveitamento dos sprites direcionais e das animações. Validação visual pendente.
 
 ## Organização do repositório
