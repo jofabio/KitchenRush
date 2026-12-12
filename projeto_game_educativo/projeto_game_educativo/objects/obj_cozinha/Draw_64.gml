@@ -7,7 +7,7 @@
 var W = 1280;
 var H = 720;
 // Cores da cozinha variam conforme o nivel (cargo) com transicao suave.
-var tema_alvo = temas_cozinha[min(nivel_cargo(xp), array_length(temas_cozinha) - 1)];
+var tema_alvo = temas_cozinha[min(mentor_nivel, array_length(temas_cozinha) - 1)];
 tema_cor_fundo   = merge_color(tema_cor_fundo,   tema_alvo.fundo,   tema_velocidade);
 tema_cor_piso    = merge_color(tema_cor_piso,    tema_alvo.piso,    tema_velocidade);
 tema_cor_junta   = merge_color(tema_cor_junta,   tema_alvo.junta,   tema_velocidade);
@@ -59,7 +59,7 @@ draw_rectangle(18, 625, 1262, 632, false);
 // 3. ESTACOES PIXEL ART
 // -------------------------------------------------------------
 // Decoracao pela personalidade do mentor (fade ao trocar de nivel).
-var decor_alvo = min(nivel_cargo(xp), array_length(temas_cozinha) - 1);
+var decor_alvo = min(mentor_nivel, array_length(temas_cozinha) - 1);
 if (decor_nivel != decor_alvo) {
     decor_alpha -= 0.06;
     if (decor_alpha <= 0) { decor_alpha = 0; decor_nivel = decor_alvo; }
