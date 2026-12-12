@@ -1140,72 +1140,89 @@ if (ficha_ativa) {
     draw_set_color(c_white);
     draw_text(W / 2, 206, ficha_nome);
 
-    // Total de calorias + grupos alimentares presentes
+    // Desenha texto completo dentro de uma celula, com escala adaptativa.
+    var ficha_celula = function(_x, _y, _w, _h, _txt, _max_scale, _wrap) {
+        var _sep = max(1, string_height("Ag"));
+        var _tw = max(1, _wrap ? string_width_ext(_txt, _sep, _w / _max_scale) : string_width(_txt));
+        var _th = max(1, _wrap ? string_height_ext(_txt, _sep, _w / _max_scale) : string_height(_txt));
+        var _scale = min(_max_scale, _w / _tw, _h / _th);
+        if (_wrap) draw_text_ext_transformed(_x, _y + (_h - _th * _scale) / 2, _txt, _sep, _w / _max_scale, _scale, _scale, 0);
+        else draw_text_transformed(_x, _y + (_h - _th * _scale) / 2, _txt, _scale, _scale, 0);
+    };
+
+    // Total de calorias + grupos alimentares presentes.
     draw_set_halign(fa_left);
     draw_set_color(make_color_rgb(137, 230, 155));
-    draw_text_transformed(150, 232, string(ficha_total_kcal) + " kcal no prato", 1.3, 1.3, 0);
-    var chip_x = 480;
+    ficha_celula(150, 230, 275, 26, string(ficha_total_kcal) + " kcal no prato", 1.15, false);
+    var chip_total = 0;
+    var chip_count = 0;
     for (var cg = 0; cg < array_length(beneficios_grupos); cg++) {
         var chip_g = beneficios_grupos[cg].grupo;
         if (!array_contains(ficha_grupos, chip_g)) continue;
         var chip_txt = string_upper(string_char_at(chip_g, 1)) + string_delete(chip_g, 1, 1);
-        var chip_w = string_width(chip_txt) + 20;
+        chip_total += string_width(chip_txt);
+        chip_count++;
+    }
+    var chip_scale = min(0.85, (690 - chip_count * 18) / max(1, chip_total));
+    var chip_x = 435;
+    for (var cg = 0; cg < array_length(beneficios_grupos); cg++) {
+        var chip_g = beneficios_grupos[cg].grupo;
+        if (!array_contains(ficha_grupos, chip_g)) continue;
+        var chip_txt = string_upper(string_char_at(chip_g, 1)) + string_delete(chip_g, 1, 1);
+        var chip_w = string_width(chip_txt) * chip_scale + 12;
         draw_set_color(make_color_rgb(52, 110, 84));
         draw_roundrect(chip_x, 234, chip_x + chip_w, 256, false);
         draw_set_color(c_white);
-        draw_text(chip_x + 10, 237, chip_txt);
-        chip_x += chip_w + 8;
+        ficha_celula(chip_x + 6, 235, chip_w - 12, 20, chip_txt, chip_scale, false);
+        chip_x += chip_w + 6;
     }
 
-    // Tabela de ingredientes
+    // Tabela: quatro colunas com margens independentes e linhas adaptativas.
     draw_set_color(cor_ouro);
-    draw_text(150, 264, "INGREDIENTE");
-    draw_set_halign(fa_right);
-    draw_text(340, 264, "KCAL");
-    draw_set_halign(fa_left);
-    draw_text(355, 264, "NUTRIENTES");
-    draw_text(685, 264, "BENEFICIOS");
+    ficha_celula(150, 262, 154, 22, "INGREDIENTE", 0.9, false);
+    ficha_celula(315, 262, 58, 22, "KCAL", 0.9, false);
+    ficha_celula(385, 262, 313, 22, "NUTRIENTES", 0.9, false);
+    ficha_celula(710, 262, 415, 22, "BENEFICIOS", 0.9, false);
     draw_line(150, 284, ficha_direita - 20, 284);
-    for (var fi = 0; fi < array_length(ficha_itens); fi++) {
+    var ficha_n = array_length(ficha_itens);
+    var ficha_linha_h = min(46, 210 / max(1, ficha_n));
+    for (var fi = 0; fi < ficha_n; fi++) {
         var it_f = ficha_itens[fi];
-        var ry = 289 + fi * 26;
+        var ry = 288 + fi * ficha_linha_h;
         if (fi mod 2 == 0) {
             draw_set_alpha(0.25);
             draw_set_color(cor_escuro);
-            draw_rectangle(146, ry - 2, ficha_direita - 16, ry + 22, false);
+            draw_rectangle(146, ry, ficha_direita - 16, ry + ficha_linha_h, false);
             draw_set_alpha(1);
         }
         draw_set_color(c_white);
-        draw_text(150, ry, it_f.nome);
-        draw_set_halign(fa_right);
+        ficha_celula(150, ry + 2, 154, ficha_linha_h - 4, it_f.nome, 0.88, true);
         draw_set_color(make_color_rgb(137, 230, 155));
-        draw_text(340, ry, string(it_f.kcal));
-        draw_set_halign(fa_left);
+        ficha_celula(315, ry + 2, 58, ficha_linha_h - 4, string(it_f.kcal), 0.88, false);
         draw_set_color(make_color_rgb(220, 230, 215));
-        draw_text(355, ry, it_f.nutrientes);
+        ficha_celula(385, ry + 2, 313, ficha_linha_h - 4, it_f.nutrientes, 0.88, true);
         draw_set_color(c_white);
-        draw_text(685, ry, it_f.beneficio);
+        ficha_celula(710, ry + 2, 415, ficha_linha_h - 4, it_f.beneficio, 0.88, true);
     }
 
-    // Beneficios de cada grupo presente
+    // Beneficios dos grupos, em duas colunas sem sobreposicao.
     draw_set_color(cor_ouro);
-    draw_text(150, 502, "O QUE ESTE PRATO OFERECE:");
+    ficha_celula(150, 500, 975, 20, "O QUE ESTE PRATO OFERECE:", 0.95, false);
     var lin_g = 0;
     for (var bg = 0; bg < array_length(beneficios_grupos); bg++) {
         if (!array_contains(ficha_grupos, beneficios_grupos[bg].grupo)) continue;
-        var col_g = (lin_g < 4) ? 0 : 1;
-        var row_g = (lin_g < 4) ? lin_g : lin_g - 4;
+        var col_g = lin_g div 4;
+        var row_g = lin_g mod 4;
         draw_set_color(c_white);
-        draw_text(150 + col_g * 500, 524 + row_g * 21, beneficios_grupos[bg].texto);
+        ficha_celula(150 + col_g * 495, 522 + row_g * 20, 480, 19, beneficios_grupos[bg].texto, 0.85, false);
         lin_g++;
     }
 
-    // Veredito e instrucao para continuar
+    // Dica e comando possuem areas independentes.
     draw_set_color(cor_ouro);
-    draw_text(150, 610, ficha_veredito);
-    draw_set_halign(fa_right);
+    ficha_celula(150, 602, 675, 26, ficha_veredito, 0.85, true);
     draw_set_color(c_white);
-    draw_text(ficha_direita - 20, 610, jogo_concluido ? "ENTER / E: ver final" : "ENTER / E: continuar");
+    ficha_celula(840, 602, 285, 26, jogo_concluido ? "ENTER / E: ver final" : "ENTER / E: continuar", 0.9, false);
     draw_set_halign(fa_left);
     draw_set_font(fonte_ficha_anterior);
 }
