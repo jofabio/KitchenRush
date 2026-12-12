@@ -358,32 +358,42 @@ draw_roundrect(928, 10, 1269, 151, false);
 draw_set_color(cor_claro);
 draw_roundrect(933, 15, 1264, 146, false);
 
-// Sprite de 64 x 64, com origem central (32, 32).
-// Ele fica a esquerda dos textos, sem cobrir o contador.
+// Cabecalho compacto para reservar toda a largura do painel aos ingredientes.
 draw_set_color(c_white);
-draw_sprite_ext(spr_sacola, 0, 955, 57, 0.85, 0.85, 0, c_white, 1);
-
-// Titulo e progresso.
+draw_sprite_ext(spr_sacola, 0, 955, 42, 0.55, 0.55, 0, c_white, 1);
 draw_set_color(cor_escuro);
-draw_text_transformed(1031, 24, "SACOLA", 1.26, 1.26, 0);
+draw_text_transformed(985, 24, "SACOLA", 1.26, 1.26, 0);
 draw_set_color(make_color_rgb(111, 76, 44));
+var sacola_qtd = array_length(sacola);
+draw_set_halign(fa_right);
+draw_text_transformed(1250, 22, string(sacola_qtd), 1.6, 1.6, 0);
+draw_set_halign(fa_left);
+
+// Usa a quantidade da receita, inclusive nas missoes livres.
+// Mostra todos os ingredientes desde o primeiro, sem janela de apenas 3 itens.
 var total_necessario = 3;
 if (missao_ativa && !jogo_concluido) {
-    total_necessario = array_length(missoes[indice_missao].ingredientes);
+    total_necessario = missoes[indice_missao].quantidade;
 }
-draw_text_transformed(1033, 46, string(array_length(sacola)), 1.6, 1.6, 0);
-
-// Itens coletados e espacos vazios.
-var sacola_inicio = max(0, array_length(sacola) - 3);
-for (var s = sacola_inicio; s < min(total_necessario, sacola_inicio + 3); s++) {
-    var bag_y = 75 + (s - sacola_inicio) * 20;
-    if (s < array_length(sacola)) {
+var sacola_slots = max(total_necessario, sacola_qtd);
+var sacola_cols = sacola_slots > 4 ? 2 : 1;
+var sacola_rows = max(1, ceil(sacola_slots / sacola_cols));
+var sacola_col_w = 310 / sacola_cols;
+var sacola_row_h = min(20, 80 / sacola_rows);
+for (var s = 0; s < sacola_slots; s++) {
+    var bag_x = 945 + (s div sacola_rows) * sacola_col_w;
+    var bag_y = 62 + (s mod sacola_rows) * sacola_row_h;
+    var bag_text = "[ ] Aguardando...";
+    if (s < sacola_qtd) {
         draw_set_color(make_color_rgb(38, 128, 73));
-        draw_text(1032, bag_y, "[+] " + string(sacola[s]));
+        bag_text = "[+] " + string(sacola[s]);
     } else {
         draw_set_color(make_color_rgb(139, 136, 127));
-        draw_text(1032, bag_y, "[ ] Aguardando...");
     }
+    // Ajusta apenas quando necessario para manter nomes completos dentro da coluna.
+    var bag_scale = min(1, (sacola_col_w - 10) / max(1, string_width(bag_text)),
+                            (sacola_row_h - 2) / max(1, string_height(bag_text)));
+    draw_text_transformed(bag_x, bag_y, bag_text, bag_scale, bag_scale, 0);
 }
 
 // -------------------------------------------------------------
