@@ -98,7 +98,7 @@ Na loja (L), use esquerda/direita ou A/D para categorias, cima/baixo ou W/S para
 | Roupas | Padrão (0), Cozinheiro (100), Urbano (150), Oriental (200), Acadêmico (250), Lendário (400) |
 | Chapéus | Gorro de Natal (120), Fone de ouvido (120), Boné azul (140), Cartola preta (200) |
 | Óculos | Redondos (90), Retangulares (120) |
-| Acessórios | Tênis colorido (150), Tênis esportivo (180) |
+| Acessórios | Tênis colorido (150), Tênis esportivo (180), Gravata borboleta (110), Relógio de pulso (160) |
 
 As compras, os itens equipados, o XP, as moedas e o avanço da campanha são armazenados localmente. Não há sincronização online implementada.
 
