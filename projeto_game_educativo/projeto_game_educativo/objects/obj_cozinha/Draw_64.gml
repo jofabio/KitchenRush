@@ -1011,11 +1011,18 @@ if (loja_aberta) {
 
     // mensagem de compra / erro
     draw_set_color(cor_claro);
-    draw_text(215, 575, loja_msg);
+    draw_text_transformed(215, 565, loja_msg, min(1, 840 / max(1, string_width(loja_msg))), min(1, 840 / max(1, string_width(loja_msg))), 0);
 
     // comandos
     draw_set_color(cor_ouro);
-    draw_text(215, 600, "A/D ou setas: categoria   W/S ou setas: item   ENTER: comprar / equipar / tirar   L ou ESC: fechar");
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_top);
+    var _lj_help1 = "A/D ou setas: categoria     W/S ou setas: item";
+    var _lj_help2 = "ENTER: comprar / equipar / tirar     L ou ESC: fechar";
+    var _lj_scale = min(1, 840 / max(1, string_width(_lj_help1), string_width(_lj_help2)), 14 / max(1, string_height(_lj_help2)));
+    draw_text_transformed(640, 586, _lj_help1, _lj_scale, _lj_scale, 0);
+    draw_text_transformed(640, 602, _lj_help2, _lj_scale, _lj_scale, 0);
+    draw_set_halign(fa_left);
 }
 
 if (estacao_preparo != "") {
