@@ -1233,6 +1233,8 @@ itens_loja = [
     { id: "oculos_retangulares", nome: "Oculos Retangulares", cat: "oculos", preco: 120,
       spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
     { id: "tenis_colorido", nome: "Tenis Colorido", cat: "acessorio", preco: 150,
+      spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } },
+    { id: "tenis_esportivo", nome: "Tenis Esportivo", cat: "acessorio", preco: 180,
       spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } }
 ];
 
@@ -1508,7 +1510,19 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
     }
     var _it = item_buscar(_id);
     if (_it == undefined) return;
-    draw_sprite_ext(variable_struct_get(_it.spr, _dir), _frame, _x, _y, _esc, _esc, 0, c_white, 1);
+    var _spr_item = variable_struct_get(_it.spr, _dir);
+    draw_sprite_ext(_spr_item, _frame, _x, _y, _esc, _esc, 0, c_white, 1);
+    // Tenis esportivo: recolore apenas a faixa inferior do sprite original,
+    // preservando os pixels transparentes e os quadros de caminhada.
+    if (_id == "tenis_esportivo") {
+        var _shoe_top = 51;
+        var _shoe_h = sprite_get_height(_spr_item) - _shoe_top;
+        draw_sprite_part_ext(_spr_item, _frame, 0, _shoe_top,
+            sprite_get_width(_spr_item), _shoe_h,
+            _x - sprite_get_xoffset(_spr_item) * _esc,
+            _y + (_shoe_top - sprite_get_yoffset(_spr_item)) * _esc,
+            _esc, _esc, make_color_rgb(105, 165, 235), 1);
+    }
     // Oculos desenhados sobre o rosto do sprite base, sem a antiga mascara.
     // Na vista traseira as lentes ficam ocultas.
     if ((_id == "oculos_redondos" || _id == "oculos_retangulares") && _dir != "cima") {
