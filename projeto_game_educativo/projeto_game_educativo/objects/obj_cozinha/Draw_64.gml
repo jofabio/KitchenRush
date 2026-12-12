@@ -516,12 +516,26 @@ if (pergunta_ativa) {
     } else {
         draw_set_color(cor_escuro);
         draw_text_ext(288, 273, pergunta, 21, 684);
+        // A largura de quebra acompanha a largura interna real da caixa.
+        // Preserva o espaco do personagem e as quatro alternativas no modal.
+        var opt_x1 = 285, opt_x2 = 850;
+        var opt_h = 52, opt_pad_x = 16, opt_pad_y = 5;
+        var opt_w = opt_x2 - opt_x1 - 2 * opt_pad_x;
+        var opt_inner_h = opt_h - 2 * opt_pad_y;
         for (var p = 0; p < array_length(opcoes); p++) {
             var opt_y = 366 + 57 * p;
+            var opt_text = string(p + 1) + ")  " + opcoes[p];
+            var opt_sep = max(19, string_height("Ag"));
+            var opt_text_h = max(1, string_height_ext(opt_text, opt_sep, opt_w));
+            var opt_text_w = max(1, string_width_ext(opt_text, opt_sep, opt_w));
+            // Reduz somente se o texto quebrado ainda exceder a area interna.
+            var opt_scale = min(1, opt_inner_h / opt_text_h, opt_w / opt_text_w);
             draw_set_color(make_color_rgb(220, 230, 215));
-            draw_roundrect(285, opt_y, 850, opt_y + 46, false);
+            draw_roundrect(opt_x1, opt_y, opt_x2, opt_y + opt_h, false);
             draw_set_color(cor_escuro);
-            draw_text_ext(307, opt_y + 9, string(p + 1) + ")  " + opcoes[p], 19, 665);
+            draw_text_ext_transformed(opt_x1 + opt_pad_x,
+                opt_y + (opt_h - opt_text_h * opt_scale) / 2,
+                opt_text, opt_sep, opt_w, opt_scale, opt_scale, 0);
         }
     }
 
