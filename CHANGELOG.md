@@ -57,3 +57,5 @@ As entradas descrevem mudanças de código e documentação. Integração Git n�
 ### Validação e recuperação
 
 As correções foram integradas à main. Testes de compilação, execução, jogabilidade e posicionamento dos óculos permanecem pendentes de registro. O código anterior está preservado na branch backup/versao-estavel.
+
+- Óculos retangulares reintegrados à loja (120 moedas): sprites próprios nas quatro direções, quatro quadros por direção.
