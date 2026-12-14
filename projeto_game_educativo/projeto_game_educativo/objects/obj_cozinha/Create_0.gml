@@ -1229,11 +1229,11 @@ itens_loja = [
     { id: "fone_ouvido", nome: "Fone de ouvido", cat: "chapeu", preco: 120,
       spr: { baixo: spr_acessorio_fone_ouvido_baixo, cima: spr_acessorio_fone_ouvido_cima, direita: spr_acessorio_fone_ouvido_direita, esquerda: spr_acessorio_fone_ouvido_esquerda } },
     { id: "bone_azul", nome: "Bone Azul", cat: "chapeu", preco: 140,
-      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
+      spr: { baixo: spr_acessorio_bone_azul_baixo, cima: spr_acessorio_bone_azul_cima, direita: spr_acessorio_bone_azul_direita, esquerda: spr_acessorio_bone_azul_esquerda } },
     { id: "cartola_preta", nome: "Cartola Preta", cat: "chapeu", preco: 200,
       spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
     { id: "oculos_redondos", nome: "Oculos Redondos", cat: "oculos", preco: 90,
-      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
+      spr: { baixo: spr_acessorio_oculos_redondos_baixo, cima: spr_acessorio_oculos_redondos_cima, direita: spr_acessorio_oculos_redondos_direita, esquerda: spr_acessorio_oculos_redondos_esquerda } },
     { id: "oculos_retangulares", nome: "Oculos Retangulares", cat: "oculos", preco: 120,
       spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
     { id: "tenis_colorido", nome: "Tenis Colorido", cat: "acessorio", preco: 150,
@@ -1556,32 +1556,12 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
         draw_set_alpha(_acc_alpha);
     }
     // Chapeus adicionais: desenho sobre o sprite base, com aba por direcao.
-    if (_id == "bone_azul" || _id == "cartola_preta") {
+    if (_id == "cartola_preta") {
         var _hat_color = draw_get_color();
         var _hat_alpha = draw_get_alpha();
         var _hat_y = _y - 49 * _esc;
         draw_set_alpha(1);
-        if (_id == "bone_azul") {
-            draw_set_color(make_color_rgb(24, 47, 85));
-            draw_roundrect(_x - 14 * _esc, _hat_y - 10 * _esc,
-                _x + 14 * _esc, _hat_y + 4 * _esc, false);
-            draw_set_color(make_color_rgb(55, 116, 195));
-            draw_roundrect(_x - 12 * _esc, _hat_y - 8 * _esc,
-                _x + 12 * _esc, _hat_y + 2 * _esc, false);
-            draw_set_color(make_color_rgb(24, 47, 85));
-            var _aba_x = (_dir == "direita") ? 7 : ((_dir == "esquerda") ? -7 : 0);
-            if (_dir != "cima") {
-                draw_ellipse(_x + (_aba_x - 12) * _esc, _hat_y,
-                    _x + (_aba_x + 12) * _esc, _hat_y + 6 * _esc, false);
-                draw_set_color(make_color_rgb(73, 141, 218));
-                draw_line_width(_x + (_aba_x - 8) * _esc, _hat_y + 2 * _esc,
-                    _x + (_aba_x + 8) * _esc, _hat_y + 2 * _esc, max(1, _esc));
-            } else {
-                draw_set_color(make_color_rgb(110, 157, 210));
-                draw_rectangle(_x - 4 * _esc, _hat_y, _x + 4 * _esc, _hat_y + 2 * _esc, false);
-            }
-        } else {
-            draw_set_color(make_color_rgb(18, 19, 25));
+           draw_set_color(make_color_rgb(18, 19, 25));
             draw_rectangle(_x - 11 * _esc, _hat_y - 19 * _esc,
                 _x + 11 * _esc, _hat_y + 1 * _esc, false);
             draw_set_color(make_color_rgb(58, 59, 70));
@@ -1593,7 +1573,6 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
             draw_set_color(make_color_rgb(18, 19, 25));
             draw_ellipse(_x - 17 * _esc, _hat_y - 1 * _esc,
                 _x + 17 * _esc, _hat_y + 5 * _esc, false);
-        }
         draw_set_color(_hat_color);
         draw_set_alpha(_hat_alpha);
     }
@@ -1610,10 +1589,10 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
     }
     // Oculos desenhados sobre o rosto do sprite base, sem a antiga mascara.
     // Na vista traseira as lentes ficam ocultas.
-    if ((_id == "oculos_redondos" || _id == "oculos_retangulares") && _dir != "cima") {
+    if (_id == "oculos_retangulares" && _dir != "cima") {
         var _cor_ant = draw_get_color();
         var _alpha_ant = draw_get_alpha();
-        var _redondo = (_id == "oculos_redondos");
+        var _redondo = false;
         var _cy = _y - 37 * _esc;
         var _r = 4 * _esc;
         var _cx1 = _x - 6 * _esc;
