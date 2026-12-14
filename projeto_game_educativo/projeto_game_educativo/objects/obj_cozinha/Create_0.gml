@@ -1233,7 +1233,7 @@ itens_loja = [
     { id: "cartola_preta", nome: "Cartola Preta", cat: "chapeu", preco: 200,
       spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
     { id: "oculos_redondos", nome: "Oculos Redondos", cat: "oculos", preco: 90,
-      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
+      spr: { baixo: spr_acessorio_oculos_redondos_baixo, cima: spr_acessorio_oculos_redondos_cima, direita: spr_acessorio_oculos_redondos_direita, esquerda: spr_acessorio_oculos_redondos_esquerda } },
     { id: "oculos_retangulares", nome: "Oculos Retangulares", cat: "oculos", preco: 120,
       spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
     { id: "tenis_colorido", nome: "Tenis Colorido", cat: "acessorio", preco: 150,
@@ -1566,15 +1566,9 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
         ];
         _px_draw(_rows,_pal,20,0,_px_left,_px_top,_esc,_flip);
     }
-    if ((_id == "oculos_redondos" || _id == "oculos_retangulares") && _dir != "cima") {
+    if (_id == "oculos_retangulares" && _dir != "cima") {
         var _pal = [make_color_rgb(35,26,29),make_color_rgb(66,55,49),make_color_rgb(105,144,158),make_color_rgb(183,215,220)];
-        var _rows = (_id == "oculos_redondos") ? [
-            ".000...000.",
-            "01..0.0..10",
-            "0...000...0",
-            "0...0.0...0",
-            ".000...000."
-        ] : [
+        var _rows = [
             "00000.00000",
             "0...000...0",
             "0...0.0...0",
