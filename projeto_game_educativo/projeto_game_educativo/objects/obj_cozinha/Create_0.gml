@@ -1235,7 +1235,9 @@ itens_loja = [
     { id: "oculos_retangulares", nome: "Oculos Retangulares", cat: "oculos", preco: 120,
       spr: { baixo: spr_acessorio_oculos_retangulares_baixo, cima: spr_acessorio_oculos_retangulares_cima, direita: spr_acessorio_oculos_retangulares_direita, esquerda: spr_acessorio_oculos_retangulares_esquerda } },
     { id: "tenis_colorido", nome: "Tenis Colorido", cat: "acessorio", preco: 150,
-      spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } }
+      spr: { baixo: spr_acessorio_tenis_colorido_baixo, cima: spr_acessorio_tenis_colorido_cima, direita: spr_acessorio_tenis_colorido_direita, esquerda: spr_acessorio_tenis_colorido_esquerda } },
+    { id: "tenis_esportivo", nome: "Tenis Esportivo", cat: "acessorio", preco: 180,
+      spr: { baixo: spr_acessorio_tenis_esportivo_baixo, cima: spr_acessorio_tenis_esportivo_cima, direita: spr_acessorio_tenis_esportivo_direita, esquerda: spr_acessorio_tenis_esportivo_esquerda } }
 ];
 
 // ---------- ESTADO E SAVE ----------
