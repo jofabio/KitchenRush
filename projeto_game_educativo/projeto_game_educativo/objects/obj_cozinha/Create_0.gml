@@ -1229,7 +1229,7 @@ itens_loja = [
     { id: "fone_ouvido", nome: "Fone de ouvido", cat: "chapeu", preco: 120,
       spr: { baixo: spr_acessorio_fone_ouvido_baixo, cima: spr_acessorio_fone_ouvido_cima, direita: spr_acessorio_fone_ouvido_direita, esquerda: spr_acessorio_fone_ouvido_esquerda } },
     { id: "bone_azul", nome: "Bone Azul", cat: "chapeu", preco: 140,
-      spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
+      spr: { baixo: spr_acessorio_bone_azul_baixo, cima: spr_acessorio_bone_azul_cima, direita: spr_acessorio_bone_azul_direita, esquerda: spr_acessorio_bone_azul_esquerda } },
     { id: "cartola_preta", nome: "Cartola Preta", cat: "chapeu", preco: 200,
       spr: { baixo: spr_player_baixo, cima: spr_player_cima, direita: spr_player_direita, esquerda: spr_player_esquerda } },
     { id: "oculos_redondos", nome: "Oculos Redondos", cat: "oculos", preco: 90,
@@ -1543,33 +1543,6 @@ desenhar_personagem = function(_x, _y, _esc, _dir, _frame, _equip) {
     };
     var _side = _dir == "direita" || _dir == "esquerda";
     var _flip = _dir == "esquerda";
-    if (_id == "bone_azul") {
-        var _pal = [make_color_rgb(21,30,47),make_color_rgb(36,57,91),make_color_rgb(49,84,132),make_color_rgb(65,114,175),make_color_rgb(91,145,196),make_color_rgb(128,169,208)];
-        var _rows = [
-            ".........0000000.........",
-            "......0002222222000......",
-            "....00233333333332200....",
-            "...023334444433333320...",
-            "..02334444444333333220..",
-            ".0233444554433333333220.",
-            ".0233444444333333333220.",
-            "023334444433333333332220",
-            "023333333333333333332220",
-            "012233333333333333322210",
-            ".0112222222222222222110.",
-            "..00011111111111110000..",
-            ".....00000000000000....."
-        ];
-        if (_dir == "cima") {
-            _rows[11] = "..0001111444411110000..";
-        }
-        if (_side) {
-            _rows[10] = ".01122222222222222221100000";
-            _rows[11] = "..0001111111111111122222110";
-            _rows[12] = ".....000000000000000000000.";
-        }
-        _px_draw(_rows,_pal,20,5,_px_left,_px_top,_esc,_flip);
-    }
     if (_id == "cartola_preta") {
         var _pal = [make_color_rgb(20,17,23),make_color_rgb(36,32,42),make_color_rgb(50,46,58),make_color_rgb(72,68,81),make_color_rgb(120,42,54),make_color_rgb(178,67,77)];
         var _rows = [
