@@ -4,6 +4,13 @@
 
 As entradas descrevem mudanças de código e documentação. Integração Git não equivale à validação de uma build publicada.
 
+## Refinamentos de interface e sprites
+
+- Separação do ícone da sacola e da lista de ingredientes, preservando a exibição de todos os itens.
+- Instruções da loja centralizadas em duas linhas, com ajuste de escala.
+- Boné azul e óculos redondos agora usam sprites próprios: quatro direções e quatro quadros por direção, integrados ao personagem original. Os demais acessórios mantêm a implementação anterior.
+- Compilação e validação visual no GameMaker pendentes.
+
 ## Personalização
 
 - Adicionados gravata borboleta (110 moedas) e relógio de pulso (160 moedas), desenhados sobre o personagem base. Validação visual pendente.
