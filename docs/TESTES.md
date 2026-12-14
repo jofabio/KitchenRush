@@ -28,10 +28,12 @@ Registrar versão do GameMaker e runtime, sistema operacional, commit testado (`
 | REG-12 | Remover ingrediente em receita livre | Nome e contador atualizam; preparo anterior é invalidado |
 | REG-13 | Concluir cada uma das dez receitas | Ficha apresenta ingredientes, kcal, nutrientes e benefícios sem texto fora das células |
 | REG-14 | Concluir desafio final com 8 ingredientes | Última linha, grupos, veredito e botão continuam legíveis |
-| REG-15 | Comprar e equipar os dois óculos | Cada modelo aparece na loja e no personagem, com preço correto |
+| REG-15 | Comprar e equipar os óculos redondos | O modelo aparece na loja e no personagem, com preço correto |
 | REG-16 | Caminhar com óculos nas quatro direções | Lentes alinhadas ao rosto; não aparecem na vista traseira |
 | REG-17 | Carregar save que possua a máscara preta | Compra/equipamento migrados para óculos redondos |
 | REG-18 | Reabrir o jogo após compra e missão concluída | XP, moedas, progresso, mentor e item permanecem |
+
+| REG-19 | Abrir save com item temporariamente retirado equipado | Item desequipado, compra preservada e personagem visível |
 
 ## Testes funcionais adicionais
 

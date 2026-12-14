@@ -141,7 +141,7 @@ Os arrays de metas, velocidades, zonas e períodos são centralizados no Create.
 
 ### Adicionar cosmético
 
-Cadastrar ID estável, nome, categoria, preço e recursos para as quatro direções em `itens_loja`. Sprites convencionais usam 64 × 64, origem inferior central e quatro quadros. Os óculos atuais são desenhados por código sobre o sprite base; validar alinhamento frontal/lateral e prévia. Preservar IDs comprados ou implementar migração.
+Cadastrar ID estável, nome, categoria, preço e recursos para as quatro direções em `itens_loja`. Sprites convencionais usam 64 × 64, origem inferior central e quatro quadros. Os óculos redondos e o boné azul utilizam sprites próprios; validar alinhamento frontal/lateral e prévia. O catálogo contém apenas recursos com sprites próprios. Preservar IDs comprados ou implementar migração.
 
 ## Limitações técnicas
 
