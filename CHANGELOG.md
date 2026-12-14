@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## Catálogo temporário: apenas sprites próprios
+
+- Cartola preta, óculos retangulares, tênis esportivo, gravata borboleta e relógio de pulso retirados temporariamente da loja até a produção de sprites próprios.
+- Compras anteriores preservadas no save; itens indisponíveis são desequipados ao carregar. Catálogo atual: 11 opções, incluindo a roupa padrão gratuita.
+
+
 [Voltar ao README](README.md)
 
 As entradas descrevem mudanças de código e documentação. Integração Git não equivale à validação de uma build publicada.
