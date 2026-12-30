@@ -23,6 +23,20 @@ flowchart TD
     C -.-> D[(save_usuario.json)]
 ```
 
+## Separação de responsabilidades
+
+```mermaid
+flowchart TD
+    A["obj_cozinha"] --> B["Create: conteúdo, funções e estado inicial"]
+    A --> C["Step: entrada, transições e regras"]
+    A --> D["Draw GUI: HUD, quizzes e loja"]
+    A --> E["Clean Up: liberação de recursos"]
+    B --> F["Bancos de structs GML"]
+    C --> G["Persistência local"]
+```
+
+O diagrama representa responsabilidades dos eventos, não serviços independentes. A concentração de lógica na cozinha é uma oportunidade de refatoração incremental futura, preservando o comportamento e os saves.
+
 ## Estrutura do repositório
 
 ```text
