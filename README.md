@@ -8,6 +8,28 @@ Jogo educativo de culinária e nutrição desenvolvido em **GameMaker**, com pro
 
 **Jogue:** [Mestres do Sabor no itch.io](https://jofabio.itch.io/mestres-do-sabor) · **Código:** [GitHub](https://github.com/jofabio/KitchenRush)
 
+## Visão técnica
+
+| Tecnologia | Aplicação |
+| --- | --- |
+| GameMaker | Engine, recursos e exportação |
+| GML | Regras, eventos, interface e jogabilidade |
+| JSON local | Contas e progresso |
+| Git / GitHub | Versionamento e revisão de mudanças |
+
+```mermaid
+flowchart LR
+    A["Missão e mentor"] --> B["Estação e quiz"]
+    B --> C["Minigame"]
+    C --> D["Inventário"]
+    D --> E["Preparo quando exigido"]
+    E --> F["Montagem e validação"]
+    F --> G["Feedback e progressão"]
+    G --> A
+```
+
+A implementação utiliza objetos e eventos da engine, com regras de campanha, bancos de conteúdo e persistência local. Veja a [arquitetura detalhada](docs/ARQUITETURA.md) e o [roteiro de testes](docs/TESTES.md).
+
 ## Objetivo educacional
 
 Integrar aprendizagem sobre alimentos, grupos alimentares, energia e preparo de receitas a uma experiência de jogo baseada em missões. O feedback das perguntas e as fichas nutricionais permitem revisar os conhecimentos mobilizados durante a partida. Os valores energéticos são referências internas do jogo; não constituem prescrição nutricional.
@@ -91,6 +113,12 @@ Os minigames têm controles próprios, descritos no [guia de jogo](docs/JOGABILI
 ## Estado do projeto
 
 A integração das oito melhorias recentes foi registrada no [PR #18](https://github.com/jofabio/KitchenRush/pull/18). A versão anterior permanece em [backup/versao-estavel](https://github.com/jofabio/KitchenRush/tree/backup/versao-estavel). A revisão documental é baseada no código-fonte; compilação e testes de execução da versão integrada ainda precisam ser registrados.
+
+## Portfólio e demonstração
+
+Para conhecer o produto, comece pela [versão distribuída no itch.io](https://jofabio.itch.io/mestres-do-sabor). Para avaliar a implementação, consulte os eventos de [criação](projeto_game_educativo/projeto_game_educativo/objects/obj_cozinha/Create_0.gml), [atualização](projeto_game_educativo/projeto_game_educativo/objects/obj_cozinha/Step_0.gml) e [renderização da interface](projeto_game_educativo/projeto_game_educativo/objects/obj_cozinha/Draw_64.gml).
+
+O projeto demonstra integração de regras de gameplay, gerenciamento de estados, persistência, feedback ao jogador e colaboração em equipe. A documentação não atribui contribuições individuais sem confirmação dos autores.
 
 ## Créditos e licenciamento
 
